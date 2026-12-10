@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AML Intelligence Platform</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◈</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <!-- LOGIN -->
+  <section id="login-view" class="login-view">
+    <div class="login-shell">
+      <div class="login-showcase">
+        <div class="login-brand">
+          <span class="brand-mark">◈</span>
+          <div>
+            <div class="brand-name">AML Intelligence</div>
+            <div class="brand-sub">Transaction monitoring workspace</div>
+          </div>
+        </div>
+        <p class="eyebrow">Secure compliance operations</p>
+        <h1>Detect risk earlier.<br /><span class="text-accent">Investigate with confidence.</span></h1>
+        <p class="login-lead">A unified workspace for transaction monitoring, alert triage, case management, and STR reporting.</p>
+        <div class="showcase-grid">
+          <div class="showcase-item">
+            <div class="showcase-icon">◉</div>
+            <div><strong>Real-time monitoring</strong><span>Live alerts and risk signals across entities.</span></div>
+          </div>
+          <div class="showcase-item">
+            <div class="showcase-icon">⬡</div>
+            <div><strong>Explainable decisions</strong><span>Evidence-backed findings and audit-ready actions.</span></div>
+          </div>
+          <div class="showcase-item">
+            <div class="showcase-icon">▣</div>
+            <div><strong>Case-ready reporting</strong><span>Move from detection to STR workflow in one place.</span></div>
+          </div>
+        </div>
+        <div class="showcase-foot">
+          <span class="foot-pill"><span class="dot ok"></span>System operational</span>
+          <span class="foot-pill">Protected access</span>
+        </div>
+      </div>
+
+      <div class="login-card-wrap">
+        <div class="login-card card-surface">
+          <div class="login-card-head">
+            <p class="eyebrow">Welcome back</p>
+            <h2>Sign in to your account</h2>
+            <p class="muted">Use your analyst credentials to continue.</p>
+          </div>
+
+          <form id="login-form" class="form-stack" novalidate>
+            <label class="field">
+              <span>Email or username</span>
+              <div class="input-wrap">
+                <span class="input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <input id="login-user" name="username" type="text" autocomplete="username" placeholder="Enter your email or username" required />
+              </div>
+            </label>
+
+            <label class="field">
+              <span>Password</span>
+              <div class="input-wrap">
+                <span class="input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
+                </span>
+                <input id="login-pass" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+                <button type="button" class="ghost-icon-btn input-affix" id="toggle-password" aria-label="Show password" aria-pressed="false">
+                  <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+                </button>
+              </div>
+            </label>
+
+            <div class="form-row">
+              <label class="check">
+                <input type="checkbox" id="remember-me" />
+                <span class="check-box" aria-hidden="true"></span>
+                <span>Remember me</span>
+              </label>
+              <button type="button" class="link-btn" id="forgot-password">Forgot password?</button>
+            </div>
+
+            <div id="login-msg" class="form-message" role="status" aria-live="polite"></div>
+
+            <button type="submit" class="btn primary btn-block" id="login-submit">
+              <span>Sign in</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </form>
+
+          <div class="login-divider"><span>Administrator setup</span></div>
+          <button type="button" class="btn secondary btn-block" id="login-bootstrap">Bootstrap first admin</button>
+          <p class="login-note muted">First-time setup only. If an account already exists, sign in with your assigned credentials.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <span class="brand-mark">◈</span>
+          <div class="sidebar-brand-text">
+            <span class="brand-name">AML Intelligence</span>
+            <span class="brand-sub">Compliance Console</span>
+          </div>
+        </div>
+        <button class="ghost-icon-btn sidebar-collapse-btn" id="sidebar-collapse" aria-label="Collapse sidebar" aria-expanded="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18 9 12l6-6"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary navigation">
+        <p class="nav-section-label">Workspace</p>
+        <button class="nav-item active" data-route="dashboard">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-route="analytics">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16"/><path d="M7 16V9"/><path d="M12 16V5"/><path d="M17 16v-7"/></svg></span>
+          <span class="nav-label">Analytics</span>
+        </button>
+        <button class="nav-item" data-route="users">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <span class="nav-label">Users</span>
+        </button>
+        <button class="nav-item" data-route="reports">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+          <span class="nav-label">Reports</span>
+        </button>
+        <button class="nav-item" data-route="settings">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 1-2.1-.08l-.15-.09a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.2a2 2 0 0 1-1 1.72l-.15.1a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.1a2 2 0 0 1 2.1-.07l.15.09a2 2 0 0 1 1 1.74V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 1 2.1.08l.15.09a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.2a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2.1.07l-.15-.09a2 2 0 0 1-1-1.74V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-foot">
+        <div class="sidebar-user">
+          <div class="avatar" id="sidebar-avatar">A</div>
+          <div class="sidebar-user-meta">
+            <div class="sidebar-user-name" id="sidebar-user-name">Analyst</div>
+            <div class="sidebar-user-role" id="sidebar-user-role">Signed in</div>
+          </div>
+        </div>
+        <button class="nav-item nav-item-muted" id="sidebar-logout">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span>
+          <span class="nav-label">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="ghost-icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="page-heading">
+            <p class="eyebrow" id="page-eyebrow">Overview</p>
+            <h1 id="page-title">Dashboard</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <label class="top-search" aria-label="Search dashboard">
+            <span class="top-search-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </span>
+            <input id="global-search" type="search" placeholder="Search entities, cases, alerts..." />
+            <kbd class="search-kbd">⌘K</kbd>
+          </label>
+
+          <button class="icon-btn" id="refresh-btn" title="Refresh data" aria-label="Refresh data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+
+          <div class="notif-wrap">
+            <button class="icon-btn" id="notif-btn" title="Notifications" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 7H3s3 0 3-7"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+              <span class="notif-dot" id="notif-dot"></span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-right" id="notif-menu" aria-hidden="true">
+              <div class="dropdown-head">
+                <div>
+                  <strong>Notifications</strong>
+                  <p class="muted" id="notif-summary">No new alerts</p>
+                </div>
+                <button class="link-btn" id="mark-notifs-read">Mark read</button>
+              </div>
+              <ul class="notif-list" id="notif-list">
+                <li class="notif-empty">You're all caught up.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="profile-wrap">
+            <button class="profile-trigger" id="profile-trigger" aria-haspopup="true" aria-expanded="false">
+              <span class="avatar" id="top-avatar">A</span>
+              <span class="profile-meta">
+                <span class="profile-name" id="top-user-name">Analyst</span>
+                <span class="profile-role" id="top-user-role">analyst</span>
+              </span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="dropdown-menu dropdown-menu-right" id="profile-menu" aria-hidden="true">
+              <div class="dropdown-head profile-card">
+                <div class="avatar avatar-lg" id="menu-avatar">A</div>
+                <div>
+                  <strong id="menu-user-name">Analyst</strong>
+                  <p class="muted" id="menu-user-email">No email set</p>
+                </div>
+              </div>
+              <button class="menu-item" data-route-link="settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>Profile & settings</span>
+              </button>
+              <button class="menu-item" id="menu-theme-toggle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a7 7 0 1 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <span>Toggle theme</span>
+              </button>
+              <div class="menu-divider"></div>
+              <button class="menu-item danger" id="menu-logout">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+                <span>Log out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main class="content">
+        <!-- DASHBOARD -->
+        <section class="route-view active" id="route-dashboard">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15 4 4"/><path d="M4 4h5"/></svg></div>
+                <span class="stat-pill neutral" id="kpi-transactions-delta">—</span>
+              </div>
+              <div class="stat-label">Total transactions</div>
+              <div class="stat-value" data-kpi="transactions_total">—</div>
+              <div class="stat-meta">Ingested across monitored accounts</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>
+                <span class="stat-pill warn">Needs review</span>
+              </div>
+              <div class="stat-label">Open alerts</div>
+              <div class="stat-value" data-kpi="alerts_open">—</div>
+              <div class="stat-meta"><span id="kpi-untriaged-inline">0</span> untriaged alerts</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></div>
+                <span class="stat-pill danger">Risk</span>
+              </div>
+              <div class="stat-label">Average risk score</div>
+              <div class="stat-value" data-kpi="avg_risk">—</div>
+              <div class="stat-meta">Weighted across tracked entities</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                <span class="stat-pill ok">Active</span>
+              </div>
+              <div class="stat-label">Open cases</div>
+              <div class="stat-value" data-kpi="cases_open">—</div>
+              <div class="stat-meta">Human-in-the-loop investigations</div>
+            </article>
+          </div>
+
+          <div class="panel-grid panel-grid-main">
+            <article class="panel panel-span-8">
+              <div class="panel-head">
+                <div>
+                  <h3>Transaction trend</h3>
+                  <p class="muted">Volume, value, and alert activity over the last 30 days.</p>
+                </div>
+                <span class="panel-meta" id="trend-range">—</span>
+              </div>
+              <div id="chart-trend" class="chart chart-lg"></div>
+            </article>
+
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Risk distribution</h3>
+                  <p class="muted">Current entity classification mix.</p>
+                </div>
+              </div>
+              <div id="chart-risk" class="chart chart-md"></div>
+              <div class="risk-legend" id="risk-legend"></div>
+            </article>
+          </div>
+
+          <div class="panel-grid panel-grid-secondary">
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Insights</h3>
+                  <p class="muted">Signals that need analyst attention.</p>
+                </div>
+              </div>
+              <ul class="insight-list" id="insights-list"></ul>
+            </article>
+
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Top entities by risk</h3>
+                  <p class="muted">Highest-priority entities right now.</p>
+                </div>
+                <button class="link-btn" data-route-link="analytics">View all</button>
+              </div>
+              <ul class="entity-list" id="top-entities"></ul>
+            </article>
+
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Recent alerts</h3>
+                  <p class="muted">Latest findings requiring review.</p>
+                </div>
+                <button class="link-btn" id="open-alerts-panel">Open feed</button>
+              </div>
+              <ul class="activity-list" id="recent-alerts-list"></ul>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-head panel-head-wrap">
+              <div>
+                <h3>Recent transactions</h3>
+                <p class="muted">Latest monitored movements across accounts.</p>
+              </div>
+              <div class="panel-actions">
+                <label class="table-search">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input id="txn-search" type="search" placeholder="Filter transactions..." />
+                </label>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Transaction</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Amount</th>
+                    <th>Channel</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="txn-table-body">
+                  <tr><td colspan="7" class="table-empty">Loading transactions…</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-foot">
+              <span class="muted" id="txn-table-meta">Showing 0 transactions</span>
+            </div>
+          </article>
+        </section>
+        <!-- ANALYTICS -->
+        <section class="route-view" id="route-analytics">
+          <div class="panel-grid panel-grid-main">
+            <article class="panel panel-span-8">
+              <div class="panel-head">
+                <div>
+                  <h3>Fund-flow network</h3>
+                  <p class="muted">Relationships between accounts and entities. Drag to explore, scroll to zoom, click a node for details.</p>
+                </div>
+                <span class="panel-meta">Interactive graph</span>
+              </div>
+              <div id="chart-network" class="chart chart-xl"></div>
+            </article>
+
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Risk distribution</h3>
+                  <p class="muted">Entity risk classification breakdown.</p>
+                </div>
+              </div>
+              <div id="chart-risk-analytics" class="chart chart-md"></div>
+              <div class="risk-legend" id="risk-legend-analytics"></div>
+            </article>
+          </div>
+
+          <div class="panel-grid panel-grid-secondary">
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Mule heat indicators</h3>
+                  <p class="muted">Accounts with fan-in/out and rapid movement patterns.</p>
+                </div>
+              </div>
+              <ul class="entity-list" id="mule-list"></ul>
+            </article>
+
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Structuring signals</h3>
+                  <p class="muted">Potential below-threshold clustering behavior.</p>
+                </div>
+              </div>
+              <ul class="entity-list" id="struct-list"></ul>
+            </article>
+
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Control effectiveness</h3>
+                  <p class="muted">Operational outcome indicators.</p>
+                </div>
+              </div>
+              <div class="metric-stack">
+                <div class="metric-row"><span class="metric-label">STRs filed</span><span class="metric-value" id="kpi-filed">0</span></div>
+                <div class="metric-row"><span class="metric-label">Cases prosecuted</span><span class="metric-value" id="kpi-prosecuted">0</span></div>
+                <div class="metric-row"><span class="metric-label">Accounts blocked</span><span class="metric-value warn" id="kpi-blocked">0</span></div>
+                <div class="metric-row"><span class="metric-label">High-risk entities</span><span class="metric-value danger" id="kpi-high-risk-analytics">0</span></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Entity risk ranking</h3>
+                <p class="muted">Prioritized entities based on the latest risk assessment.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Entity</th>
+                    <th>Type</th>
+                    <th>Risk score</th>
+                    <th>Classification</th>
+                    <th>Flag</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="entity-table-body">
+                  <tr><td colspan="6" class="table-empty">Loading entities…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+        <!-- USERS -->
+        <section class="route-view" id="route-users">
+          <div class="panel-grid panel-grid-secondary">
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>User access</h3>
+                  <p class="muted">Manage access from the built-in authentication system.</p>
+                </div>
+              </div>
+              <div class="metric-stack">
+                <div class="metric-row"><span class="metric-label">Current user</span><span class="metric-value sm" id="users-current-name">—</span></div>
+                <div class="metric-row"><span class="metric-label">Roles</span><span class="metric-value sm" id="users-current-roles">—</span></div>
+                <div class="metric-row"><span class="metric-label">Session</span><span class="metric-value sm ok">Active</span></div>
+              </div>
+              <div class="callout info">
+                <strong>Access model</strong>
+                <p>Roles are enforced by the API (analyst, compliance officer, admin). User provisioning is managed through secure backend operations.</p>
+              </div>
+            </article>
+
+            <article class="panel panel-span-8">
+              <div class="panel-head">
+                <div>
+                  <h3>Directory</h3>
+                  <p class="muted">Current account and role-based access overview.</p>
+                </div>
+                <span class="badge-pill">Local directory</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>User</th>
+                      <th>Email</th>
+                      <th>Roles</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="users-table-body">
+                    <tr><td colspan="4" class="table-empty">Loading user…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Role permissions</h3>
+                <p class="muted">Built-in roles used to protect sensitive actions.</p>
+              </div>
+            </div>
+            <div class="role-grid">
+              <div class="role-card">
+                <div class="role-card-head"><span class="role-dot blue"></span><strong>Analyst</strong></div>
+                <p>Review alerts, inspect entities, and support investigations.</p>
+              </div>
+              <div class="role-card">
+                <div class="role-card-head"><span class="role-dot amber"></span><strong>Compliance officer</strong></div>
+                <p>Triage escalations, manage cases, and record STR decisions.</p>
+              </div>
+              <div class="role-card">
+                <div class="role-card-head"><span class="role-dot rose"></span><strong>Admin</strong></div>
+                <p>Full operational access including protected administrative actions.</p>
+              </div>
+            </div>
+          </article>
+        </section>
+        <!-- REPORTS -->
+        <section class="route-view" id="route-reports">
+          <div class="stats-grid stats-grid-3">
+            <article class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg></div>
+                <span class="stat-pill neutral">Cases</span>
+              </div>
+              <div class="stat-label">Total cases</div>
+              <div class="stat-value" id="reports-total-cases">—</div>
+              <div class="stat-meta">Investigation records</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>
+                <span class="stat-pill ok">Filed</span>
+              </div>
+              <div class="stat-label">STRs filed</div>
+              <div class="stat-value" id="reports-filed">—</div>
+              <div class="stat-meta">Submitted reports</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+                <span class="stat-pill warn">Queue</span>
+              </div>
+              <div class="stat-label">Untriaged alerts</div>
+              <div class="stat-value" id="reports-untriaged">—</div>
+              <div class="stat-meta">Awaiting analyst action</div>
+            </article>
+          </div>
+
+          <div class="panel-grid panel-grid-main">
+            <article class="panel panel-span-8">
+              <div class="panel-head panel-head-wrap">
+                <div>
+                  <h3>Investigation cases</h3>
+                  <p class="muted">Track case status and open STR drafts.</p>
+                </div>
+                <div class="panel-actions">
+                  <label class="table-search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input id="case-filter" type="search" placeholder="Filter by entity or case ID..." />
+                  </label>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Case ID</th>
+                      <th>Entity</th>
+                      <th>Status</th>
+                      <th>Created</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="case-table-body">
+                    <tr><td colspan="5" class="table-empty">Loading cases…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Live alert feed</h3>
+                  <p class="muted">Real-time detection events.</p>
+                </div>
+                <span class="live-pill"><span class="dot ok pulse"></span><span id="feed-status">connecting</span></span>
+              </div>
+              <ul class="activity-list activity-list-tall" id="alert-feed"></ul>
+            </article>
+          </div>
+        </section>
+        <!-- SETTINGS -->
+        <section class="route-view" id="route-settings">
+          <div class="settings-layout">
+            <article class="panel settings-nav-panel">
+              <div class="settings-profile">
+                <div class="avatar avatar-xl" id="settings-avatar">A</div>
+                <div>
+                  <div class="settings-profile-name" id="settings-name">Analyst</div>
+                  <div class="muted" id="settings-email">No email set</div>
+                </div>
+              </div>
+              <div class="settings-nav">
+                <button class="settings-nav-item active" data-settings-tab="profile">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+                  <span>Profile</span>
+                </button>
+                <button class="settings-nav-item" data-settings-tab="security">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
+                  <span>Password & security</span>
+                </button>
+                <button class="settings-nav-item" data-settings-tab="preferences">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>
+                  <span>Preferences</span>
+                </button>
+              </div>
+            </article>
+
+            <div class="settings-panels">
+              <article class="panel settings-panel active" id="settings-profile">
+                <div class="panel-head">
+                  <div>
+                    <h3>Profile information</h3>
+                    <p class="muted">Update how your account appears across the workspace.</p>
+                  </div>
+                </div>
+                <form id="profile-form" class="form-grid" novalidate>
+                  <label class="field">
+                    <span>Display name</span>
+                    <input id="profile-display-name" type="text" placeholder="Your name" />
+                  </label>
+                  <label class="field">
+                    <span>Email address</span>
+                    <input id="profile-email" type="email" placeholder="name@company.com" />
+                  </label>
+                  <label class="field">
+                    <span>Username</span>
+                    <input id="profile-username" type="text" disabled />
+                    <small class="muted">Username is managed by your administrator.</small>
+                  </label>
+                  <label class="field">
+                    <span>Role</span>
+                    <input id="profile-role" type="text" disabled />
+                  </label>
+                  <div class="form-actions">
+                    <div id="profile-msg" class="form-message" role="status" aria-live="polite"></div>
+                    <button type="submit" class="btn primary">Save profile</button>
+                  </div>
+                </form>
+              </article>
+
+              <article class="panel settings-panel" id="settings-security">
+                <div class="panel-head">
+                  <div>
+                    <h3>Password & security</h3>
+                    <p class="muted">Use a strong password to protect sensitive compliance data.</p>
+                  </div>
+                </div>
+                <form id="password-form" class="form-grid form-grid-narrow" novalidate>
+                  <label class="field">
+                    <span>Current password</span>
+                    <div class="input-wrap">
+                      <input id="current-password" type="password" autocomplete="current-password" placeholder="Enter current password" />
+                      <button type="button" class="ghost-icon-btn input-affix pw-toggle" data-target="current-password" aria-label="Show password">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+                      </button>
+                    </div>
+                  </label>
+                  <label class="field">
+                    <span>New password</span>
+                    <div class="input-wrap">
+                      <input id="new-password" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+                      <button type="button" class="ghost-icon-btn input-affix pw-toggle" data-target="new-password" aria-label="Show password">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+                      </button>
+                    </div>
+                  </label>
+                  <label class="field">
+                    <span>Confirm new password</span>
+                    <div class="input-wrap">
+                      <input id="confirm-password" type="password" autocomplete="new-password" placeholder="Re-enter new password" />
+                      <button type="button" class="ghost-icon-btn input-affix pw-toggle" data-target="confirm-password" aria-label="Show password">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+                      </button>
+                    </div>
+                  </label>
+                  <div class="form-actions">
+                    <div id="password-msg" class="form-message" role="status" aria-live="polite"></div>
+                    <button type="submit" class="btn primary">Update password</button>
+                  </div>
+                </form>
+              </article>
+
+              <article class="panel settings-panel" id="settings-preferences">
+                <div class="panel-head">
+                  <div>
+                    <h3>Preferences</h3>
+                    <p class="muted">Customize how the dashboard looks and behaves.</p>
+                  </div>
+                </div>
+                <div class="preference-list">
+                  <div class="preference-row">
+                    <div>
+                      <strong>Theme</strong>
+                      <p class="muted">Choose light, dark, or follow your system setting.</p>
+                    </div>
+                    <div class="segmented" id="theme-segmented">
+                      <button type="button" class="segmented-btn" data-theme-choice="light">Light</button>
+                      <button type="button" class="segmented-btn" data-theme-choice="dark">Dark</button>
+                      <button type="button" class="segmented-btn" data-theme-choice="system">System</button>
+                    </div>
+                  </div>
+                  <div class="preference-row">
+                    <div>
+                      <strong>Compact sidebar</strong>
+                      <p class="muted">Keep navigation collapsed for more workspace.</p>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="pref-compact-sidebar" />
+                      <span class="switch-slider"></span>
+                    </label>
+                  </div>
+                  <div class="preference-row">
+                    <div>
+                      <strong>Live refresh</strong>
+                      <p class="muted">Automatically refresh dashboard data every 30 seconds.</p>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="pref-live-refresh" checked />
+                      <span class="switch-slider"></span>
+                    </label>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <div id="prefs-msg" class="form-message" role="status" aria-live="polite"></div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-over -->
+  <aside id="slideover" class="slideover" aria-hidden="true">
+    <div class="slideover-inner">
+      <div class="slideover-head">
+        <div>
+          <p class="eyebrow">Entity details</p>
+          <h2 id="slide-title">Details</h2>
+        </div>
+        <button class="ghost-icon-btn" id="slide-close" aria-label="Close panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="slide-content" class="slideover-body"></div>
+    </div>
+  </aside>
+
+  <!-- Command palette -->
+  <div id="cmd-palette" class="cmd-palette" aria-hidden="true">
+    <div class="cmd-box" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="cmd-input-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="cmd-input" placeholder="Search pages or actions..." />
+        <kbd class="search-kbd">Esc</kbd>
+      </div>
+      <ul id="cmd-list" class="cmd-list"></ul>
+    </div>
+  </div>
+
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
