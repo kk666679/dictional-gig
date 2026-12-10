@@ -1,3 +1,6 @@
+import pytest
+pytest.importorskip("sqlalchemy")
+
 def test_four_eyes_required(tmp_path, monkeypatch):
     db = tmp_path / "edd.db"
     monkeypatch.setenv("AML_DATABASE_URL", f"sqlite:///{db}")

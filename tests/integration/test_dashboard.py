@@ -1,3 +1,6 @@
+import pytest
+pytest.importorskip("sqlalchemy")
+
 def test_dashboard_endpoints(tmp_path, monkeypatch):
     db = tmp_path / "dash.db"
     monkeypatch.setenv("AML_DATABASE_URL", f"sqlite:///{db}")

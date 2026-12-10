@@ -1,3 +1,6 @@
+import pytest
+pytest.importorskip("sqlalchemy")
+
 def test_str_lifecycle(tmp_path, monkeypatch):
     db = tmp_path / "str.db"
     monkeypatch.setenv("AML_DATABASE_URL", f"sqlite:///{db}")
