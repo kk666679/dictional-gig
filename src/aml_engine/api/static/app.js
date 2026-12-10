@@ -258,7 +258,15 @@
     closeSidebarMobile();
     closeAllDropdowns();
 
-    if (next === 'analytics') renderNetwork(true);
+    if (next === 'analytics') {
+      renderAnalytics(true);
+      requestAnimationFrame(() => {
+        ['chart-network', 'chart-risk-analytics', 'chart-flow-bars', 'chart-alert-mix', 'chart-risk-bars'].forEach(id => {
+          const ch = state.charts[id];
+          if (ch) { try { ch.resize(); } catch {} }
+        });
+      });
+    }
     if (next === 'users') loadUsers().catch(() => {});
     if (location.hash !== `#/${next}`) {
       history.replaceState(null, '', `#/${next}`);
@@ -494,6 +502,7 @@
       renderFunnel(state.funnel);
       renderEdd(state.edd);
       renderNetwork(false);
+      renderAnalyticsCharts(false);
       syncNotificationsFromAlerts(state.alerts);
       if (!silent) showToast({ kind: 'success', title: 'Dashboard updated', message: 'Latest data loaded.' });
     } catch (err) {
@@ -572,6 +581,29 @@
     renderTrendChart();
     renderRiskChart('chart-risk', state.risk, 'risk-legend');
     renderRiskChart('chart-risk-analytics', state.risk, 'risk-legend-analytics');
+    renderRiskBreakdown('risk-bars-analytics', state.risk);
+    renderAnalyticsCharts(false);
+  }
+
+  function renderAnalytics(force = false) {
+    renderNetwork(force);
+    renderAnalyticsCharts(force);
+  }
+
+  function renderAnalyticsCharts(force = false) {
+    if (!force && state.route !== 'analytics') {
+      // still render lightweight charts so they are ready; resize will fix on entry
+    }
+    renderFlowBars();
+    renderAlertMix();
+    renderRiskBars();
+    // ensure analytics charts size correctly when shown
+    if (state.route === 'analytics') {
+      ['chart-network', 'chart-risk-analytics', 'chart-flow-bars', 'chart-alert-mix', 'chart-risk-bars'].forEach(id => {
+        const ch = state.charts[id];
+        if (ch) { try { ch.resize(); } catch {} }
+      });
+    }
   }
 
   function renderTrendChart() {
@@ -692,42 +724,94 @@
         backgroundColor: c.isLight ? '#ffffff' : '#182233',
         borderColor: c.border,
         textStyle: { color: c.text, fontSize: 12 },
+        formatter: (p) => {
+          const pct = total ? ((Number(p.value || 0) / total) * 100).toFixed(1) : '0.0';
+          return `<b>${esc(p.name)}</b><br/>Entities: ${fmtNumber(p.value)} (${pct}%)`;
+        },
       },
       series: [{
         type: 'pie',
-        radius: ['58%', '78%'],
+        radius: ['58%', '80%'],
         center: ['50%', '50%'],
         avoidLabelOverlap: false,
-        padAngle: 2,
+        padAngle: 3,
+        minAngle: values.some(v => v.value > 0) ? 6 : 0,
         itemStyle: { borderRadius: 8, borderColor: c.surface, borderWidth: 2 },
         label: { show: false },
-        emphasis: { scale: false },
+        emphasis: { scale: true, scaleSize: 4 },
         data: values,
       }],
       graphic: [{
-        type: 'text',
+        type: 'group',
         left: 'center',
         top: 'middle',
-        style: {
-          text: String(total),
-          fill: c.text,
-          font: '700 26px Inter, sans-serif',
-          textAlign: 'center',
-          textVerticalAlign: 'middle',
-        },
+        children: [
+          {
+            type: 'text',
+            style: {
+              text: String(total),
+              fill: c.text,
+              font: '700 28px Inter, sans-serif',
+              textAlign: 'center',
+              y: -6,
+            },
+          },
+          {
+            type: 'text',
+            style: {
+              text: 'entities',
+              fill: c.muted,
+              font: '500 11px Inter, sans-serif',
+              textAlign: 'center',
+              y: 14,
+            },
+          },
+        ],
       }],
     }, true);
 
     const legend = document.getElementById(legendId);
     if (legend) {
-      legend.innerHTML = values.map(v => `
+      legend.innerHTML = values.map(v => {
+        const pct = total ? ((v.value / total) * 100).toFixed(0) : '0';
+        return `
         <span class="legend-item">
           <span class="legend-dot" style="background:${colors[v.name]}"></span>
           <span>${esc(v.name.charAt(0) + v.name.slice(1).toLowerCase())}</span>
-          <span class="legend-count">${v.value}</span>
-        </span>
-      `).join('');
+          <span class="legend-count">${v.value} <span class="legend-pct">(${pct}%)</span></span>
+        </span>`;
+      }).join('');
     }
+
+    const meta = $('#risk-total-meta');
+    if (meta && legendId === 'risk-legend-analytics') {
+      const high = values.find(v => v.name === 'HIGH')?.value || 0;
+      meta.textContent = total ? `${fmtNumber(high)} high risk / ${fmtNumber(total)} total` : 'No entities';
+    }
+  }
+
+  function renderRiskBreakdown(containerId, riskData) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    const c = palette();
+    const order = ['HIGH', 'MEDIUM', 'LOW', 'MINIMAL'];
+    const colors = { HIGH: c.danger, MEDIUM: c.warn, LOW: c.accent, MINIMAL: c.isLight ? '#94a3b8' : '#6b7f9a' };
+    const values = order.map(name => {
+      const found = (riskData || []).find(r => r.name === name);
+      return { name, value: Number(found?.value || 0), color: colors[name] };
+    });
+    const total = values.reduce((a, b) => a + b.value, 0);
+    el.innerHTML = values.map(v => {
+      const pct = total ? (v.value / total) * 100 : 0;
+      return `
+        <div class="risk-bar-row">
+          <div class="risk-bar-head">
+            <span class="risk-bar-label"><span class="legend-dot" style="background:${v.color}"></span>${esc(v.name.charAt(0) + v.name.slice(1).toLowerCase())}</span>
+            <span class="risk-bar-value">${fmtNumber(v.value)}</span>
+          </div>
+          <div class="risk-bar-track"><div class="risk-bar-fill" style="width:${pct.toFixed(2)}%;background:${v.color}"></div></div>
+        </div>`;
+    }).join('');
   }
   function renderInsights(items) {
     const el = $('#insights-list');
@@ -969,14 +1053,231 @@
     `).join('');
   }
 
-  function renderFunnel(funnel) {
-    const filed = $('#kpi-filed');
-    if (filed) filed.textContent = fmtNumber(funnel?.filed ?? 0);
-    const prosecuted = $('#kpi-prosecuted');
-    if (prosecuted) prosecuted.textContent = fmtNumber(funnel?.prosecuted ?? 0);
-    const repFiled = $('#reports-filed');
-    if (repFiled) repFiled.textContent = fmtNumber(funnel?.filed ?? 0);
+  function renderFlowBars() {
+    const chart = ensureChart('chart-flow-bars');
+    if (!chart) return;
+    const c = palette();
+    const edges = [...(state.graph?.edges || [])]
+      .sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))
+      .slice(0, 6)
+      .reverse();
+
+    if (!edges.length) {
+      chart.clear();
+      chart.setOption({
+        graphic: [{ type: 'text', left: 'center', top: 'middle', style: { text: 'No flow data', fill: c.muted, font: '13px Inter, sans-serif' } }],
+      }, true);
+      return;
+    }
+
+    const labels = edges.map(e => {
+      const s = String(e.source || '');
+      const t = String(e.target || '');
+      const short = (v) => v.length > 10 ? `${v.slice(0, 8)}…` : v;
+      return `${short(s)} → ${short(t)}`;
+    });
+    const values = edges.map(e => Number(e.amount || 0));
+
+    chart.setOption({
+      animationDuration: 350,
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        backgroundColor: c.isLight ? '#ffffff' : '#182233',
+        borderColor: c.border,
+        textStyle: { color: c.text, fontSize: 12 },
+        formatter: (params) => {
+          const p = params[0];
+          const idx = p.dataIndex;
+          const e = edges[idx];
+          return `<b>${esc(e.source)} → ${esc(e.target)}</b><br/>Amount: ${esc(fmtMoney(e.amount || 0))}<br/>Transfers: ${fmtNumber(e.count || 0)}`;
+        },
+      },
+      grid: { left: 8, right: 18, top: 10, bottom: 8, containLabel: true },
+      xAxis: {
+        type: 'value',
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: { lineStyle: { color: c.grid, type: 'dashed' } },
+        axisLabel: { color: c.muted, fontSize: 11, formatter: (v) => fmtCompact(v) },
+      },
+      yAxis: {
+        type: 'category',
+        data: labels,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: c.textSoft || c.text, fontSize: 11, width: 110, overflow: 'truncate' },
+      },
+      series: [{
+        type: 'bar',
+        data: values,
+        barMaxWidth: 18,
+        itemStyle: {
+          borderRadius: [0, 8, 8, 0],
+          color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+            { offset: 0, color: c.isLight ? 'rgba(63,120,246,0.55)' : 'rgba(91,140,255,0.45)' },
+            { offset: 1, color: c.isLight ? '#3f78f6' : '#7ea5ff' },
+          ]),
+        },
+        label: {
+          show: true,
+          position: 'right',
+          color: c.muted,
+          fontSize: 10,
+          formatter: (p) => fmtCompact(p.value),
+        },
+      }],
+    }, true);
   }
+
+  function renderAlertMix() {
+    const chart = ensureChart('chart-alert-mix');
+    if (!chart) return;
+    const c = palette();
+    const counts = new Map();
+    (state.alerts || []).forEach(a => {
+      const key = a.rule_id || 'UNKNOWN';
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    const items = Array.from(counts.entries())
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 6);
+
+    if (!items.length) {
+      chart.clear();
+      chart.setOption({
+        graphic: [{ type: 'text', left: 'center', top: 'middle', style: { text: 'No open alerts', fill: c.muted, font: '13px Inter, sans-serif' } }],
+      }, true);
+      return;
+    }
+
+    const paletteColors = [c.danger, c.warn, c.accent, '#9a86f7', '#3dd68c', c.isLight ? '#94a3b8' : '#6b7f9a'];
+    const data = items.map((it, i) => ({
+      ...it,
+      itemStyle: { color: paletteColors[i % paletteColors.length] },
+    }));
+
+    chart.setOption({
+      animationDuration: 350,
+      tooltip: {
+        trigger: 'item',
+        backgroundColor: c.isLight ? '#ffffff' : '#182233',
+        borderColor: c.border,
+        textStyle: { color: c.text, fontSize: 12 },
+        formatter: (p) => `<b>${esc(p.name)}</b><br/>Findings: ${fmtNumber(p.value)} (${p.percent}%)`,
+      },
+      legend: {
+        orient: 'vertical',
+        right: 4,
+        top: 'middle',
+        itemWidth: 10,
+        itemHeight: 10,
+        icon: 'roundRect',
+        textStyle: { color: c.muted, fontSize: 11 },
+      },
+      series: [{
+        type: 'pie',
+        radius: ['42%', '72%'],
+        center: ['35%', '50%'],
+        padAngle: 2,
+        itemStyle: { borderRadius: 6, borderColor: c.surface, borderWidth: 2 },
+        label: { show: false },
+        data,
+      }],
+    }, true);
+  }
+
+  function renderRiskBars() {
+    const chart = ensureChart('chart-risk-bars');
+    if (!chart) return;
+    const c = palette();
+    const rows = [...(state.topEntities || [])]
+      .sort((a, b) => Number(b.score || 0) - Number(a.score || 0))
+      .slice(0, 6)
+      .reverse();
+
+    if (!rows.length) {
+      chart.clear();
+      chart.setOption({
+        graphic: [{ type: 'text', left: 'center', top: 'middle', style: { text: 'No scored entities', fill: c.muted, font: '13px Inter, sans-serif' } }],
+      }, true);
+      return;
+    }
+
+    const labels = rows.map(r => {
+      const name = r.name || r.entity_id || 'Entity';
+      return name.length > 16 ? `${name.slice(0, 14)}…` : name;
+    });
+    const values = rows.map(r => ({
+      value: Number(r.score || 0),
+      itemStyle: {
+        color: (() => {
+          const cls = riskClass(r.classification || r.score);
+          if (cls === 'high') return c.danger;
+          if (cls === 'medium') return c.warn;
+          if (cls === 'low') return c.accent;
+          return c.isLight ? '#94a3b8' : '#6b7f9a';
+        })(),
+        borderRadius: [0, 8, 8, 0],
+      },
+      entityId: r.entity_id,
+      fullName: r.name || r.entity_id,
+      classification: r.classification || riskClass(r.score).toUpperCase(),
+    }));
+
+    chart.setOption({
+      animationDuration: 350,
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        backgroundColor: c.isLight ? '#ffffff' : '#182233',
+        borderColor: c.border,
+        textStyle: { color: c.text, fontSize: 12 },
+        formatter: (params) => {
+          const p = params[0];
+          const d = p.data || {};
+          return `<b>${esc(d.fullName || p.name)}</b><br/>Risk score: ${Number(d.value || 0).toFixed(2)}<br/>Class: ${esc(d.classification || '—')}`;
+        },
+      },
+      grid: { left: 8, right: 24, top: 10, bottom: 8, containLabel: true },
+      xAxis: {
+        type: 'value',
+        min: 0,
+        max: 1,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: { lineStyle: { color: c.grid, type: 'dashed' } },
+        axisLabel: { color: c.muted, fontSize: 11, formatter: (v) => v.toFixed(1) },
+      },
+      yAxis: {
+        type: 'category',
+        data: labels,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: c.textSoft || c.text, fontSize: 11, width: 110, overflow: 'truncate' },
+      },
+      series: [{
+        type: 'bar',
+        data: values,
+        barMaxWidth: 18,
+        label: {
+          show: true,
+          position: 'right',
+          color: c.muted,
+          fontSize: 10,
+          formatter: (p) => Number(p.value).toFixed(2),
+        },
+      }],
+    }, true);
+
+    chart.off('click');
+    chart.on('click', (params) => {
+      const id = params?.data?.entityId;
+      if (id) openEntity(id);
+    });
+  }
+
 
   function renderEdd(edd) {
     const blocked = $('#kpi-blocked');
@@ -988,33 +1289,70 @@
     if (!chart || !state.graph) return;
     if (!force && state.route !== 'analytics') return;
     const c = palette();
-    const nodes = (state.graph.nodes || []).map(n => {
+
+    const nodesRaw = (state.graph.nodes || []).slice(0, 80);
+    const nodeIds = new Set(nodesRaw.map(n => n.id));
+    const edgesRaw = (state.graph.edges || []).filter(e => nodeIds.has(e.source) && nodeIds.has(e.target)).slice(0, 140);
+    const degree = new Map();
+    edgesRaw.forEach(e => {
+      degree.set(e.source, (degree.get(e.source) || 0) + 1);
+      degree.set(e.target, (degree.get(e.target) || 0) + 1);
+    });
+
+    const nodes = nodesRaw.map(n => {
       const val = Number(n.risk || 0);
-      const size = 18 + Math.min(30, val * 36);
+      const deg = degree.get(n.id) || 0;
+      const size = 18 + Math.min(26, val * 30) + Math.min(10, deg * 1.5);
       const color = n.suspected ? c.danger : (val >= 0.75 ? c.danger : val >= 0.5 ? c.warn : val >= 0.25 ? c.accent : (c.isLight ? '#8aa0bd' : '#6f86a6'));
       return {
         id: n.id,
         name: n.label || n.id,
         value: val,
+        degree: deg,
         symbolSize: size,
-        itemStyle: { color, borderColor: c.surface, borderWidth: 2 },
-        label: { show: val >= 0.25 || n.suspected, color: c.text, fontSize: 11 },
+        itemStyle: {
+          color,
+          borderColor: c.isLight ? '#ffffff' : c.surface,
+          borderWidth: 2,
+          shadowBlur: n.suspected || val >= 0.75 ? 14 : 0,
+          shadowColor: n.suspected || val >= 0.75 ? 'rgba(239,106,123,0.35)' : 'transparent',
+        },
+        label: { show: val >= 0.3 || n.suspected || deg >= 3, color: c.text, fontSize: 11 },
         category: n.type || 'account',
       };
     });
-    const links = (state.graph.edges || []).map(e => ({
+    const links = edgesRaw.map(e => ({
       source: e.source,
       target: e.target,
       value: e.amount,
+      count: e.count,
       lineStyle: {
         color: c.isLight ? 'rgba(79,103,140,0.25)' : 'rgba(130,150,180,0.22)',
-        width: Math.max(1, Math.min(4, Math.log10((e.amount || 1) + 1))),
+        width: Math.max(1.2, Math.min(5, Math.log10((e.amount || 1) + 1))),
         curveness: 0.18,
       },
     }));
 
+    const totalFlow = edgesRaw.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+    const nodeCountEl = $('#network-node-count');
+    if (nodeCountEl) nodeCountEl.textContent = fmtNumber(nodes.length);
+    const edgeCountEl = $('#network-edge-count');
+    if (edgeCountEl) edgeCountEl.textContent = fmtNumber(links.length);
+    const flowTotalEl = $('#network-flow-total');
+    if (flowTotalEl) flowTotalEl.textContent = fmtCompact(totalFlow);
+    const networkMeta = $('#network-meta');
+    if (networkMeta) networkMeta.textContent = nodes.length ? `${fmtNumber(nodes.length)} nodes · ${fmtNumber(links.length)} links` : 'No graph data';
+
+    if (!nodes.length) {
+      chart.clear();
+      chart.setOption({
+        graphic: [{ type: 'text', left: 'center', top: 'middle', style: { text: 'No network data available', fill: c.muted, font: '13px Inter, sans-serif' } }],
+      }, true);
+      return;
+    }
+
     chart.setOption({
-      animationDuration: 400,
+      animationDuration: 450,
       tooltip: {
         trigger: 'item',
         backgroundColor: c.isLight ? '#ffffff' : '#182233',
@@ -1023,10 +1361,10 @@
         formatter: (params) => {
           if (params.dataType === 'edge') {
             const d = params.data;
-            return `${esc(d.source)} → ${esc(d.target)}<br/>Amount: <b>${esc(fmtMoney(d.value || 0))}</b>`;
+            return `<b>${esc(d.source)}</b> → <b>${esc(d.target)}</b><br/>Amount: ${esc(fmtMoney(d.value || 0))}<br/>Transfers: ${fmtNumber(d.count || 0)}`;
           }
           const d = params.data;
-          return `<b>${esc(d.name)}</b><br/>ID: ${esc(d.id)}<br/>Risk: ${Number(d.value || 0).toFixed(2)}`;
+          return `<b>${esc(d.name)}</b><br/>ID: ${esc(d.id)}<br/>Risk: ${Number(d.value || 0).toFixed(2)}<br/>Connections: ${fmtNumber(d.degree || 0)}`;
         },
       },
       series: [{
@@ -1037,7 +1375,12 @@
         data: nodes,
         links,
         emphasis: { focus: 'adjacency', lineStyle: { width: 3 } },
-        force: { repulsion: 260, edgeLength: [80, 160], gravity: 0.08 },
+        force: { repulsion: 320, edgeLength: [90, 180], gravity: 0.08, friction: 0.6 },
+        lineStyle: { opacity: 0.9 },
+        label: { position: 'right', formatter: '{b}' },
+        edgeSymbol: ['none', 'arrow'],
+        edgeSymbolSize: [0, 7],
+        scaleLimit: { min: 0.35, max: 3 },
       }],
     }, true);
 

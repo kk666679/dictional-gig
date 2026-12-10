@@ -385,15 +385,30 @@
         <!-- ANALYTICS -->
         <section class="route-view" id="route-analytics">
           <div class="panel-grid panel-grid-main">
-            <article class="panel panel-span-8">
+            <article class="panel panel-span-8 panel-network">
               <div class="panel-head">
                 <div>
                   <h3>Fund-flow network</h3>
                   <p class="muted">Relationships between accounts and entities. Drag to explore, scroll to zoom, click a node for details.</p>
                 </div>
-                <span class="panel-meta">Interactive graph</span>
+                <div class="panel-head-right">
+                  <span class="panel-meta" id="network-meta">Interactive graph</span>
+                </div>
               </div>
-              <div id="chart-network" class="chart chart-xl"></div>
+              <div class="network-wrap">
+                <div id="chart-network" class="chart chart-xl"></div>
+                <div class="network-overlay-stats">
+                  <div class="mini-stat"><span class="mini-stat-label">Nodes</span><span class="mini-stat-value" id="network-node-count">0</span></div>
+                  <div class="mini-stat"><span class="mini-stat-label">Links</span><span class="mini-stat-value" id="network-edge-count">0</span></div>
+                  <div class="mini-stat"><span class="mini-stat-label">Total flow</span><span class="mini-stat-value" id="network-flow-total">—</span></div>
+                </div>
+              </div>
+              <div class="network-legend" id="network-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#ef6a7b"></span><span>High / suspected</span></span>
+                <span class="legend-item"><span class="legend-dot" style="background:#f2b45c"></span><span>Medium risk</span></span>
+                <span class="legend-item"><span class="legend-dot" style="background:#5b8cff"></span><span>Low risk</span></span>
+                <span class="legend-item"><span class="legend-dot" style="background:#6f86a6"></span><span>Minimal / unknown</span></span>
+              </div>
             </article>
 
             <article class="panel panel-span-4">
@@ -402,9 +417,43 @@
                   <h3>Risk distribution</h3>
                   <p class="muted">Entity risk classification breakdown.</p>
                 </div>
+                <span class="panel-meta" id="risk-total-meta">—</span>
               </div>
               <div id="chart-risk-analytics" class="chart chart-md"></div>
               <div class="risk-legend" id="risk-legend-analytics"></div>
+              <div class="risk-bars" id="risk-bars-analytics"></div>
+            </article>
+          </div>
+
+          <div class="panel-grid panel-grid-secondary">
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Top fund flows</h3>
+                  <p class="muted">Largest transfer corridors by total amount.</p>
+                </div>
+              </div>
+              <div id="chart-flow-bars" class="chart chart-md"></div>
+            </article>
+
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Alert rule mix</h3>
+                  <p class="muted">Open findings grouped by detection rule.</p>
+                </div>
+              </div>
+              <div id="chart-alert-mix" class="chart chart-md"></div>
+            </article>
+
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Entity risk scores</h3>
+                  <p class="muted">Highest-scoring entities at a glance.</p>
+                </div>
+              </div>
+              <div id="chart-risk-bars" class="chart chart-md"></div>
             </article>
           </div>
 

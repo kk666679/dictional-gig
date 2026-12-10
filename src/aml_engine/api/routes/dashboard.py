@@ -202,6 +202,25 @@ def flow_graph(user: dict = Depends(require_user)):
             "edges": [{"source": s, "target": d, **v} for (s, d), v in edges.items()],
         }
 
+@router.get("/flow-graph/export")
+def flow_graph_export(format: str = Query("graphml", pattern="^(graphml|gexf)$"), user: dict = Depends(require_user)):
+    from pathlib import Path
+    import networkx as nx
+    from fastapi.responses import FileResponse
+    with session_scope() as s:
+        txns = s.scalars(select(TransactionModel)).all()
+    G = nx.DiGraph()
+    for t in txns:
+        G.add_edge(t.source_account, t.destination_account, amount=float(t.amount), currency=t.currency, txn=t.transaction_id)
+    out = Path("data/reports") / f"flow_graph.{format}"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if format == "gexf":
+        nx.write_gexf(G, out)
+    else:
+        nx.write_graphml(G, out)
+    return FileResponse(out, filename=out.name)
+
+
 
 @router.get("/insights")
 def insights(user: dict = Depends(require_user)):
