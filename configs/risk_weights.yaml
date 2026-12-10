@@ -5,6 +5,11 @@ factors:
   AML-004: 0.10   # inconsistent payment description
   AML-005: 0.15   # activity anomaly (velocity)
   AML-006: 0.10   # incomplete documentation
+  AML-007: 0.20   # mule account behavior
+  AML-008: 0.15   # structuring
+  AML-009: 0.15   # shell company disguise
+  AML-010: 0.20   # layering chain
+  AML-011: 0.10   # unregulated intermediary
 
 thresholds:
   low: 0.30

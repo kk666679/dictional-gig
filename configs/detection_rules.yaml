@@ -41,3 +41,38 @@ rules:
     control_objective: "ensure evidence for review"
     failure_mode_addressed: "inability to support decision/STR"
     regulatory_obligation: "recordkeeping / CDD"
+  AML-007:
+    enabled: true
+    description: "Mule account behavior"
+    typology: "mule_network"
+    control_objective: "detect fan-in/fan-out pass-through accounts"
+    failure_mode_addressed: "mule laundering"
+    regulatory_obligation: "monitor / EDD"
+  AML-008:
+    enabled: true
+    description: "Structuring / threshold avoidance"
+    typology: "structuring"
+    control_objective: "detect sub-threshold clustering"
+    failure_mode_addressed: "threshold evasion"
+    regulatory_obligation: "monitor / STR"
+  AML-009:
+    enabled: true
+    description: "Shell-company/front disguise"
+    typology: "shell_company"
+    control_objective: "detect front/disguise signals"
+    failure_mode_addressed: "disguised operator"
+    regulatory_obligation: "CDD / EDD"
+  AML-010:
+    enabled: true
+    description: "Layering chain"
+    typology: "layering"
+    control_objective: "detect rapid multi-hop fund movement"
+    failure_mode_addressed: "layering"
+    regulatory_obligation: "monitor / STR"
+  AML-011:
+    enabled: true
+    description: "Unregulated intermediary / aggregator risk"
+    typology: "intermediary"
+    control_objective: "detect opaque settlement intermediaries"
+    failure_mode_addressed: "aggregation blind spot"
+    regulatory_obligation: "EDD"
