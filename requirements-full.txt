@@ -1,0 +1,66 @@
+# Full stack dependencies (local/dev/worker/MCP/doc-ingestion).
+# Mirrors README §6 "Technology Stack" + actual optional imports in src/.
+# For Vercel serverless deploy use requirements.txt (core API/dashboard only).
+
+# --- Web / API (README §6: FastAPI, Starlette, Uvicorn) ---
+fastapi>=0.115.0
+starlette>=0.41.0
+uvicorn>=0.32.0
+
+# --- Serialization / validation (README §6: Pydantic, orjson) ---
+pydantic>=2.10.0
+pydantic-settings>=2.6.0
+orjson>=3.10.0
+
+# --- Database / migrations (README §6: SQLAlchemy, asyncpg, psycopg, Alembic) ---
+SQLAlchemy>=2.0.36
+asyncpg>=0.30.0
+psycopg[binary]>=3.2.0
+alembic>=1.14.0
+
+# --- Vector search (README §6: pgvector, pgai) ---
+pgvector>=0.3.6
+# pgai is a Postgres extension (not a Python runtime dep); enable in DB when used.
+
+# --- Cache / queue (README §6: Redis, Celery) ---
+redis>=5.2.1
+celery>=5.4.0
+
+# --- Graph analysis (README §6: NetworkX) ---
+networkx>=3.2.1
+
+# --- Document ingestion (README §6: pdfplumber, python-docx, bs4) ---
+pdfplumber>=0.11.0
+python-docx>=1.1.0
+beautifulsoup4>=4.12.0
+
+# --- Object storage (README §6: aioboto3) ---
+aioboto3>=13.2.0
+
+# --- Auth (README §6: PyJWT, bcrypt) ---
+PyJWT>=2.10.1
+bcrypt>=4.0.0
+
+# --- Observability (README §6: structlog, prometheus-client) ---
+structlog>=24.4.0
+prometheus-client>=0.21.1
+
+# --- LLM tooling / MCP (README §6: fastmcp, mcp[cli]) ---
+fastmcp>=2.3.0
+mcp[cli]>=1.0.0
+
+# --- Config (README §6: PyYAML, pydantic-settings) ---
+PyYAML>=6.0.2
+
+# --- API utilities (used by FastAPI uploads/HTTP) ---
+python-multipart>=0.0.12
+httpx>=0.27.0
+
+# --- Optional embedding/PDF providers used by code paths ---
+reportlab>=4.0.0
+sentence-transformers>=3.0.0
+openai>=1.0.0
+
+# --- Testing (README §6: pytest, pytest-asyncio) ---
+pytest>=8.0.0
+pytest-asyncio>=0.24.0

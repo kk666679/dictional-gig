@@ -1,0 +1,31 @@
+# Vercel/serverless runtime dependencies (core stack).
+# Aligned with README §6 "Technology Stack" for the deployed FastAPI app.
+# Full local/worker/MCP/doc-ingestion stack: see requirements-full.txt
+
+# Web
+fastapi>=0.115.0
+uvicorn>=0.32.0
+
+# Serialization / validation
+pydantic>=2.10.0
+pydantic-settings>=2.6.0
+orjson>=3.10.0
+
+# Database (SQLite default; SQLAlchemy ORM)
+SQLAlchemy>=2.0.36
+
+# Config
+PyYAML>=6.0.2
+
+# Observability
+structlog>=24.4.0
+prometheus-client>=0.21.1
+
+# Graph analysis
+networkx>=3.2.1
+
+# API / auth utilities
+python-multipart>=0.0.12
+httpx>=0.27.0
+PyJWT>=2.10.1
+bcrypt>=4.0.0

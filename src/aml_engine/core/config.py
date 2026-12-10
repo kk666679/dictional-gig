@@ -87,4 +87,11 @@ def get_config() -> AppConfig:
     allow = os.getenv("AML_METRICS_ALLOWLIST")
     if allow:
         cfg.security.metrics_allowlist = [x.strip() for x in allow.split(",") if x.strip()]
+
+    # Serverless (Vercel) filesystem is read-only except /tmp.
+    if os.getenv("VERCEL"):
+        if cfg.app.database_url.startswith("sqlite"):
+            cfg.app.database_url = os.getenv("AML_DATABASE_URL", "sqlite:////tmp/aml.db")
+        if not os.path.isabs(cfg.reporting.output_dir):
+            cfg.reporting.output_dir = "/tmp/reports"
     return cfg
