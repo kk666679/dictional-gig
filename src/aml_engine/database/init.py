@@ -4,6 +4,7 @@ from aml_engine.database.connection import get_engine
 from aml_engine.database.models import Base
 from aml_engine.security import models as _security_models  # noqa: F401 ensure table registration
 from aml_engine.database import models_advanced as _advanced_models  # noqa: F401
+from aml_engine.database import vector_models as _vector_models  # noqa: F401
 
 
 
