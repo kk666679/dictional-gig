@@ -20,6 +20,7 @@ from aml_engine.analysis.mule_analysis import compute_mule_indicators
 from aml_engine.analysis.structuring_analysis import detect_structuring
 from aml_engine.analysis.layering_analysis import detect_layering_chains
 from aml_engine.risk.combination import detect_combinations
+from aml_engine.observability.metrics import FINDINGS_TOTAL, CASES_CREATED_TOTAL
 from aml_engine.entities.transaction import Transaction as Txn
 
 RULES = ["AML-001", "AML-002", "AML-003", "AML-004", "AML-005", "AML-006"]
@@ -75,12 +76,26 @@ def _evaluate(txn: TransactionModel, companies: dict[str, CompanyModel], recent_
     return [{"rule_id": r, "status": st, "evidence": ev} for r, st, ev in findings]
 
 
-WEIGHTS = {
-    "AML-001": 0.30, "AML-002": 0.20, "AML-003": 0.15,
-    "AML-004": 0.10, "AML-005": 0.15, "AML-006": 0.10,
-    "AML-007": 0.20, "AML-008": 0.15, "AML-009": 0.15, "AML-010": 0.20, "AML-011": 0.10,
-}
-THRESHOLDS = {"low": 0.30, "medium": 0.55, "high": 0.75}
+def _load_weights_thresholds():
+    import yaml
+    from pathlib import Path
+    cfg = get_config()
+    weights = {
+        "AML-001": 0.30, "AML-002": 0.20, "AML-003": 0.15,
+        "AML-004": 0.10, "AML-005": 0.15, "AML-006": 0.10,
+        "AML-007": 0.20, "AML-008": 0.15, "AML-009": 0.15, "AML-010": 0.20, "AML-011": 0.10,
+    }
+    thresholds = {"low": 0.30, "medium": 0.55, "high": 0.75}
+    p = Path(cfg.risk.weights_file)
+    if not p.is_absolute():
+        p = cfg.base_dir / p
+    if p.exists():
+        data = yaml.safe_load(p.read_text(encoding='utf-8')) or {}
+        weights.update({k: float(v) for k, v in (data.get('factors') or {}).items()})
+        thresholds.update({k: float(v) for k, v in (data.get('thresholds') or {}).items()})
+    return weights, thresholds
+
+WEIGHTS, THRESHOLDS = _load_weights_thresholds()
 
 
 def _classify(score: float) -> str:
@@ -182,6 +197,10 @@ def main(seed_if_empty: bool = True) -> None:
                     evidence=r["evidence"],
                 )
                 s.add(finding)
+                try:
+                    FINDINGS_TOTAL.labels(r["rule_id"]).inc()
+                except Exception:
+                    pass
                 if r["status"] == "REVIEW_REQUIRED":
                     ent = txn.destination_account if txn.destination_account in companies else txn.source_account
                     entity_hits[ent].append(r)
@@ -211,6 +230,10 @@ def main(seed_if_empty: bool = True) -> None:
                 if not exists:
                     s.add(InvestigationCaseModel(case_id=case_id, entity_id=entity_id, status="OPEN", notes="Auto-created by pipeline."))
                     s.add(AuditLogModel(case_id=case_id, action="CASE_CREATED", actor="pipeline", detail={"entity_id": entity_id, "classification": classification}))
+                    try:
+                        CASES_CREATED_TOTAL.inc()
+                    except Exception:
+                        pass
 
                 rule_ids = sorted(distinct.keys())
                 typology = "illegal_online_gambling_front / mule_pass_through" if "AML-001" in distinct or "AML-005" in distinct else "suspicious_fund_flow"
