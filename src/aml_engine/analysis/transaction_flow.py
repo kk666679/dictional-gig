@@ -83,3 +83,12 @@ class TransactionFlowAnalyzer:
     def total_volume(self) -> float:
         """Return total transaction volume in the graph."""
         return round(sum(float(data.get("amount", 0.0)) for _, _, data in self.graph.edges(data=True)), 2)
+
+
+    def to_graphml(self, path: str) -> str:
+        nx.write_graphml(self.graph, path)
+        return path
+
+    def to_gexf(self, path: str) -> str:
+        nx.write_gexf(self.graph, path)
+        return path

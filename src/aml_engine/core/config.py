@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -35,11 +36,18 @@ class ReportingSection:
 
 
 @dataclass
+class SecuritySection:
+    metrics_allowlist: list[str] = field(default_factory=lambda: ["127.0.0.1", "::1", "10.", "172.16.", "172.17.", "172.18.", "172.19.", "172.20.", "172.21.", "172.22.", "172.23.", "172.24.", "172.25.", "172.26.", "172.27.", "172.28.", "172.29.", "172.30.", "172.31.", "192.168."])
+    require_strong_jwt_secret: bool = False
+
+
+@dataclass
 class AppConfig:
     app: AppSection = field(default_factory=AppSection)
     detection: DetectionSection = field(default_factory=DetectionSection)
     risk: RiskSection = field(default_factory=RiskSection)
     reporting: ReportingSection = field(default_factory=ReportingSection)
+    security: SecuritySection = field(default_factory=SecuritySection)
     base_dir: Path = field(default_factory=lambda: Path.cwd())
 
 
@@ -49,18 +57,34 @@ def _load_yaml(path: Path) -> dict:
     return yaml.safe_load(path.read_text()) or {}
 
 
+def validate_runtime_security() -> list[str]:
+    issues: list[str] = []
+    secret = os.getenv("AML_JWT_SECRET", "change-me")
+    env = os.getenv("AML_ENV", "development").lower()
+    if env == "production":
+        if secret == "change-me" or len(secret) < 32:
+            issues.append("AML_JWT_SECRET must be set to a strong random value (>=32 chars) in production.")
+        if os.getenv("AML_DATABASE_URL", "").startswith("sqlite"):
+            issues.append("AML_DATABASE_URL should point to managed PostgreSQL in production.")
+    return issues
+
+
 @lru_cache(maxsize=1)
 def get_config() -> AppConfig:
     base = Path(os.getenv("AML_CONFIG_DIR", "configs"))
     raw = _load_yaml(base / "settings.yaml")
+    sec = raw.get("security", {})
     cfg = AppConfig(
         app=AppSection(**raw.get("app", {})),
         detection=DetectionSection(**raw.get("detection", {})),
         risk=RiskSection(**raw.get("risk", {})),
         reporting=ReportingSection(**raw.get("reporting", {})),
+        security=SecuritySection(**sec),
         base_dir=Path.cwd(),
     )
-    # env overrides
     cfg.app.database_url = os.getenv("AML_DATABASE_URL", cfg.app.database_url)
     cfg.app.env = os.getenv("AML_ENV", cfg.app.env)
+    allow = os.getenv("AML_METRICS_ALLOWLIST")
+    if allow:
+        cfg.security.metrics_allowlist = [x.strip() for x in allow.split(",") if x.strip()]
     return cfg
