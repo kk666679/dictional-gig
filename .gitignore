@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local env/data
+.env
+*.db
+data/aml.db
+data/reports/*.json
+data/reports/*.txt
+data/reports/*.pdf
+data/reports/*.graphml
+data/reports/*.gexf
+data/reports/audit_export.jsonl
+data/evidence_uploads/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Node (if any)
+node_modules/
