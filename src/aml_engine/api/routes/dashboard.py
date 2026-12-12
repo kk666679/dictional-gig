@@ -11,6 +11,7 @@ from aml_engine.database.models import (
     TransactionModel, DetectionFindingModel, RiskAssessmentModel,
     InvestigationCaseModel, CompanyModel,
 )
+from aml_engine.database.models_advanced import EDDActionModel, IntelligenceEntryModel, STRFilingModel
 from aml_engine.security.auth import require_user
 
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
@@ -30,7 +31,11 @@ def _summary():
         txns = s.scalars(select(TransactionModel)).all()
         findings = s.scalars(select(DetectionFindingModel)).all()
         cases = s.scalars(select(InvestigationCaseModel)).all()
+        companies = s.scalars(select(CompanyModel)).all()
         risks = _latest_risk_map(s)
+        edd_rows = s.scalars(select(EDDActionModel)).all()
+        intel_rows = s.scalars(select(IntelligenceEntryModel)).all()
+        str_rows = s.scalars(select(STRFilingModel)).all()
 
         alerts = [f for f in findings if f.status == "REVIEW_REQUIRED" and getattr(f, "triage_status", "NEW") in ("NEW", "ACKNOWLEDGED", "ESCALATED")]
         avg = (sum(float(r.score) for r in risks.values()) / len(risks)) if risks else 0.0
@@ -57,6 +62,17 @@ def _summary():
                     cases_without_str.append(c.case_id)
         except Exception:
             pass
+
+        sanctions_hits = [r for r in intel_rows if (r.category or "").upper() in ("SANCTIONS", "WATCHLIST")]
+        pep_hits = [r for r in intel_rows if (r.category or "").upper() in ("PEP",)]
+        adverse_media = [r for r in intel_rows if (r.category or "").upper() in ("ADVERSE_MEDIA", "MEDIA")]
+        edd_pending = [r for r in edd_rows if (r.status or "").upper() == "PENDING"]
+        edd_open = [r for r in edd_rows if (r.status or "").upper() in ("PENDING", "APPROVED")]
+        str_drafts = [r for r in str_rows if (r.status or "").upper() == "DRAFT"]
+        str_filed = [r for r in str_rows if (r.status or "").upper() in ("FILED", "ACKNOWLEDGED", "UNDER_INVESTIGATION", "PROSECUTED", "CLOSED_NO_ACTION")]
+        suspected = [c for c in companies if getattr(c, "suspected_gambling_link", False)]
+        pending_reviews = len(untriaged) + len(edd_pending) + len([c for c in cases if c.status == "OPEN" and c.case_id in set(cases_without_str)])
+
         return {
             "transactions_total": len(txns),
             "amount_total": float(sum(float(t.amount) for t in txns)),
@@ -71,6 +87,18 @@ def _summary():
             "delta_transactions": len(recent_tx) - len(prev_tx),
             "delta_alerts": 0,
             "live_at": now.isoformat(),
+            # Real compliance/monitoring metrics (no fabricated values)
+            "customers_total": len(companies),
+            "suspected_entities": len(suspected),
+            "sanctions_screening_matches": len(sanctions_hits),
+            "pep_screening_matches": len(pep_hits),
+            "adverse_media_items": len(adverse_media),
+            "edd_pending_reviews": len(edd_pending),
+            "edd_open_actions": len(edd_open),
+            "str_drafts": len(str_drafts),
+            "str_filed": len(str_filed),
+            "pending_compliance_actions": pending_reviews,
+            "recent_transactions_24h": len(recent_tx),
         }
 
 

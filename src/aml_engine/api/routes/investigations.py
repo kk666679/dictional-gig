@@ -125,6 +125,28 @@ def edit_str(cid: str, patch: STRPatch, user: dict = Depends(require_role("compl
     return {"ok": True, "edits": len(report["officer_edits"])}
 
 
+@router.get("/{cid}/audit")
+def case_audit(cid: str, user: dict = Depends(require_user)):
+    with session_scope() as s:
+        case = s.get(InvestigationCaseModel, cid)
+        if not case:
+            raise HTTPException(status_code=404, detail="case not found")
+        rows = s.scalars(
+            select(AuditLogModel).where(AuditLogModel.case_id == cid).order_by(AuditLogModel.id.desc())
+        ).all()
+        return [
+            {
+                "id": r.id,
+                "case_id": r.case_id,
+                "action": r.action,
+                "actor": r.actor,
+                "detail": r.detail or {},
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+            for r in rows
+        ]
+
+
 @router.get("/{cid}/export.json")
 def export_case_json(cid: str, user: dict = Depends(require_user)):
     return get_str_draft(cid, user)

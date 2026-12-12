@@ -8,7 +8,7 @@ from sqlalchemy import select
 
 from aml_engine.database.connection import session_scope
 from aml_engine.ingestion.documents import extract_document_chunks
-from aml_engine.retrieval.service import index_evidence, search_evidence
+from aml_engine.retrieval.service import index_evidence, search_evidence, pgai_status
 from aml_engine.security.auth import require_role, require_user
 
 router = APIRouter(prefix="/evidence", tags=["evidence"])
@@ -51,3 +51,8 @@ def search_case_evidence(case_id: str, q: str = "", k: int = 5, user: dict = Dep
         return {"case_id": case_id, "query": q, "k": k, "results": []}
     results = search_evidence(case_id=case_id, query=q, k=k)
     return {"case_id": case_id, "query": q, "k": k, "results": results}
+
+
+@router.get("/status/pgai")
+def pgai_runtime_status(user: dict = Depends(require_role("admin", "compliance_officer", "analyst"))):
+    return pgai_status()
