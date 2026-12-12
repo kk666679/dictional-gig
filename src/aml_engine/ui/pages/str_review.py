@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from nicegui import ui
+import asyncio
+
+import httpx
+from nicegui import app, ui
 
 from aml_engine.ui.base import install_shimmer_css
 from aml_engine.ui.components import (
@@ -27,6 +30,36 @@ from aml_engine.ui.models import (
     ToolApproval,
     ToolState,
 )
+
+
+def _auth_headers() -> dict[str, str]:
+    token = app.storage.user.get("aml_access_token")
+    if token:
+        return {"Authorization": f"Bearer {token}"}
+    return {}
+
+
+async def _record_decision(decision: ToolApproval, case_id: str) -> None:
+    filing_id = str(decision.id)
+    # Demo behavior: if no numeric filing id is present, create a draft then record decision.
+    try:
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            headers = _auth_headers()
+            if not filing_id.isdigit():
+                draft = await client.post("http://127.0.0.1:8000/api/str/draft", json={
+                    "case_id": case_id,
+                    "narrative": "UI-generated draft placeholder; analyst must review before filing.",
+                }, headers=headers)
+                draft.raise_for_status()
+                filing_id = str(draft.json().get("id"))
+            r = await client.post(f"http://127.0.0.1:8000/api/str/{filing_id}/decision", json={
+                "approved": bool(decision.approved),
+                "reason": decision.reason or "",
+            }, headers=headers)
+            r.raise_for_status()
+        ui.notify(f"Decision recorded for filing {filing_id}", type="positive" if decision.approved else "warning")
+    except Exception as e:
+        ui.notify(f"Decision record failed: {e}", type="negative")
 
 
 def build_str_review_page() -> None:
@@ -100,16 +133,9 @@ def build_str_review_page() -> None:
             confirmation(
                 approval=ToolApproval(id=f"STR-{case_id}"),
                 state=ToolState.APPROVAL_REQUESTED,
-                title=f"File STR for {case_id}?",
-                description="This action is a gated workflow step. Approval must be made by an authorized reviewer and recorded in audit logs. Do not notify the subject.",
-                on_decide=_handle_filing_decision,
-                request_label="Approve and file",
-                reject_label="Reject",
+                title=f"Record reviewer decision for {case_id}?",
+                description="This records an audited human decision (approve/reject). It does not auto-submit to a regulator.",
+                on_decide=lambda d: asyncio.create_task(_record_decision(d, case_id)),
+                request_label="Approve (record)",
+                reject_label="Reject (record)",
             )
-
-
-async def _handle_filing_decision(decision: ToolApproval) -> None:
-    if decision.approved:
-        ui.notify("Approved — filing workflow may proceed (backend integration required)", type="positive")
-    else:
-        ui.notify("Rejected — no filing action taken", type="warning")
