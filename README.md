@@ -170,13 +170,15 @@ This repository addresses both failure modes:
 
 ## 5. Architecture
 
+See also: **`docs/blueprint/README.md`** for the target **agentic AML fabric** (knowledge graph as Layer 0, investigation primitives in MCP, supervisor-mediated multi-agent orchestration, and agent/skill/eval/harness governance).
+
 ```mermaid
 flowchart TB
     A["E-Wallet / E-Commerce Sources"] --> B["Ingestion Layer"]
     B --> C["Validation & Normalization"]
     C --> D["Entity Resolution"]
     D --> E["Transaction Flow Analysis<br/>(NetworkX)"]
-    E --> F["Detection Engine<br/>AML-001 → AML-006"]
+    E --> F["Detection Engine<br/>AML-001 → AML-011"]
     F --> G["Risk Scoring<br/>(weighted + explainable)"]
     G --> H["Alert Management"]
     H --> I["Investigation & Case Manager"]
@@ -191,7 +193,7 @@ flowchart TB
     subgraph Interfaces
       API["FastAPI /docs"]
       DASH["Interactive Dashboard /"]
-      MCP["FastMCP Server"]
+      MCP["FastMCP Server (evolving to primitives)"]
       WRK["Celery Workers"]
     end
     G --> API
@@ -200,7 +202,7 @@ flowchart TB
     WRK --> F
 ```
 
-Each layer is a Python package under `src/aml_engine/`:
+Each layer is a Python package under `src/aml_engine/` (plus optional blueprint scaffolds: `graph/`, `agentic/`, `orchestration/` as documented in `docs/blueprint/`).
 
 | Layer | Package | Responsibility |
 |---|---|---|
@@ -866,21 +868,65 @@ persisted to `localStorage` under `aml-theme`.
 
 ## 17. MCP Server
 
-Exposes read-only tools to LLM agents via FastMCP.
+Exposes read-only AML investigation primitives to MCP clients via FastMCP.
 
 ```bash
-python -m aml_engine.mcp_server.server
+python -m aml_engine.mcp_server
+# or: python -m aml_engine.mcp_server.server
 ```
 
-### Available tools
+### Transports
 
-| Tool | Description |
+- `stdio` (default): local subprocess integration.
+- Streamable HTTP/SSE transports are supported via FastMCP `--transport` (for remote/multi-client deployments; configure auth/TLS at the deployment boundary).
+
+```bash
+python -m aml_engine.mcp_server --transport stdio
+python -m aml_engine.mcp_server --transport streamable-http --host 127.0.0.1 --port 8765
+```
+
+Environment defaults: `AML_MCP_TRANSPORT`, `AML_MCP_HOST`, `AML_MCP_PORT`, `AML_MCP_LOG_LEVEL`, `AML_MCP_ROLE`, `AML_MCP_ACTOR`, `AML_MCP_ORG_ID`, `AML_MCP_SERVER_NAME`.
+
+### Tools (read-only, audited)
+
+| Tool | Purpose |
 |---|---|
-| `list_alerts()` | All `REVIEW_REQUIRED` findings |
-| `entity_risk(entity_id)` | Latest risk assessment |
-| `search_evidence(case_id, query, top_k)` | pgvector semantic search |
-| `list_cases()` | All investigation cases |
-| `transaction_for_account(account, limit)` | Recent transactions for account |
+| `aml_capabilities()` | Server capabilities + role-allowed primitives |
+| `list_alerts(status, limit, entity_id)` | List findings/alerts (legacy shape: list) |
+| `get_alert(finding_id)` | One alert/finding (structured envelope) |
+| `entity_risk(entity_id)` | Latest risk assessment (legacy shape) |
+| `list_cases(status, limit)` | Cases (legacy shape: list) |
+| `get_case(case_id, include_audit, audit_limit)` | Case detail + optional audit rows |
+| `transaction_for_account(account, limit)` | Recent account transactions (legacy shape) |
+| `search_evidence(case_id, query, top_k)` | Evidence retrieval hits (legacy shape) |
+| `graph_status()` | Graph substrate status/validation |
+| `graph_evidence_subgraph(case_id?, entity_id?, hops?)` | Bounded evidence neighborhood/subgraph shape |
+| `config_status()` | Safe runtime config (no secrets) |
+| `pgai_status()` | Vector/pgai readiness |
+| `list_agent_actions(limit, agent_role_filter, tool_name_filter)` | Recent agent action audit records |
+
+Legacy tools keep backward-compatible return shapes; new tools return structured envelopes (`ok`, `primitive`, `payload`, `evidence`, `warnings`, `disclaimer`).
+
+### Resources
+
+- `aml://alerts/review-required`
+- `aml://cases/open`
+- `aml://config/status`
+- `aml://graph/status`
+- `aml://agent-actions/recent`
+
+### Prompts (user-controlled templates)
+
+- `triage_review(entity_id, alert_id="")`
+- `investigation_summary(case_id, entity_id="")`
+- `draft_sar_narrative(case_id, entity_id)` (human review required; no tipping-off/guilt language)
+
+### Security model
+
+- **Read-only by construction:** MCP exposes investigation reads only; case/report mutations remain authenticated API actions with audit logging.
+- **Role/policy gate:** `agentic.enforcement` + `agentic.policy` resolve MCP tool names to primitives and deny unknown roles/primitives when `AML_AGENTIC_PRIMITIVES_ENABLED=1` (legacy-allow when disabled for rollout safety).
+- **Per-agent capability absence:** `aml_engine.mcp_server.toolsets` defines which MCP tools an agent may receive; unknown agents receive none. This is enforced at wiring/harness layer, not by prompt text.
+- **Audit trail:** primitive calls write structured `agent_action_logs` rows (advisory by default, strict when configured).
 
 ### Example client
 
@@ -888,12 +934,13 @@ python -m aml_engine.mcp_server.server
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-params = StdioServerParameters(command="python", args=["-m", "aml_engine.mcp_server.server"])
+params = StdioServerParameters(command="python", args=["-m", "aml_engine.mcp_server"])
 async with stdio_client(params) as (r, w):
     async with ClientSession(r, w) as s:
         await s.initialize()
         alerts = await s.call_tool("list_alerts", {})
-        print(alerts)
+        status = await s.call_tool("graph_status", {})
+        print(alerts, status)
 ```
 
 > **Design note:** MCP tools are read-only. Writes (case creation, notes,
@@ -922,12 +969,14 @@ Tasks use `tenacity` retries with exponential backoff (`max_retries=3`,
 
 ### Components
 
-- `evidence_embeddings` table with `vector(384)` column (pgvector).
-- `retrieval/embedder.py` — default `DeterministicEmbedder` (hash-based,
-  unit-normalized). Pluggable — swap by setting `AML_EMBEDDING_PROVIDER`.
-- `retrieval/service.py` — `index_evidence()` + `search_evidence()` using
-  pgvector's `cosine_distance`.
+- vidence_embeddings stores case evidence chunks (mbedding_json always present; native ector(384) column added when pgvector is available).
+- 
+etrieval/embedder.py provides the default DeterministicEmbedder (hash-based, unit-normalized) and pluggable providers via AML_EMBEDDING_PROVIDER.
+- 
+etrieval/service.py uses native pgvector cosine distance (<=>) on Postgres when the mbedding column exists, and falls back to JSON cosine search on SQLite or when pgvector is unavailable.
+- GET /evidence/status/pgai reports extension/column readiness.
 
+**Fallback contract (important):** pgvector/pgai are optional accelerators. If extensions are unavailable (common on local Windows portable Postgres), migrations skip extension/ANN-index creation gracefully and the system stores embeddings as JSON with exact brute-force cosine retrieval. Functionally correct for small corpora; production ANN-index latency/recall characteristics differ.
 ### Usage
 
 ```bash
@@ -1329,7 +1378,7 @@ python -m compileall src/
 
 ### Before opening a PR
 
-- [x] `pytest -q` passes in a standard deps-enabled environment (this Windows session blocks SQLAlchemy's compiled extension via Application Control; key modules were `py_compile`-checked).
+- [x] `pytest -q` passes (26 passed, 5 skipped in this session; 5 DB-dependent tests skip when SQLAlchemy's native extension is blocked by Windows Application Control; all src/aml_engine modules py_compile-clean).
 - [x] No secrets in diffs (`.env`, `.db`).
 - [x] Docs updated if the public API changes.
 
@@ -1347,6 +1396,17 @@ Contact: *(replace with your compliance/engineering POC)*
   <sub>Built with discipline, not hand-waving. Every finding is auditable.</sub>
 </p>
 
+## Agentic AI Platform (Implemented)
+
+This repo now includes a unified, repo-aligned agentic AI layer:
+- **Agentic AI**: role agents + autonomous task execution via orchestrator (src/aml_engine/agents/, /agents/*).
+- **Multi-agent system**: supervisor planning/delegation across triage, graph, RAG, investigation, and reporting agents.
+- **Agent harness**: guardrails, PII-aware LLM gateway, MCP/primitives, action audit logs, config-driven runtime.
+- **Evaluation framework**: datasets + deterministic runner + API + tests (src/aml_engine/evaluation/, valuation/, /evaluation/*).
+- **RAG**: ingest/chunk/embed/index/retrieve/rerank/context/answer (src/aml_engine/rag/, /rag/*).
+
+See docs/agentic_platform.md and skills/ (including malaysian-aml-expert).
+
 ## Implementation Notes (Current Workspace)
 
 This workspace includes implementation scaffolding beyond the original scaffold described above:
@@ -1358,4 +1418,6 @@ This workspace includes implementation scaffolding beyond the original scaffold 
 - Docs: `docs/architecture.md`, `docs/detection_rules.md`, `docs/investigation_workflow.md`, `docs/operations.md`.
 
 Some roadmap items are delivered as production-ready hooks/runbooks (RLS/DR/SOC2) rather than environment-specific managed infrastructure.
+
+
 

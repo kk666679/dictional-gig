@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 from aml_engine.core.config import get_config
@@ -22,63 +22,34 @@ from aml_engine.analysis.layering_analysis import detect_layering_chains
 from aml_engine.risk.combination import detect_combinations
 from aml_engine.observability.metrics import FINDINGS_TOTAL, CASES_CREATED_TOTAL
 from aml_engine.entities.transaction import Transaction as Txn
+from aml_engine.detection.canonical import DEFAULT_RULE_ORDER, evaluate_transaction
 
-RULES = ["AML-001", "AML-002", "AML-003", "AML-004", "AML-005", "AML-006"]
+
+def _load_rule_config() -> dict:
+    import yaml
+    cfg = get_config()
+    path = cfg.base_dir / "configs" / "detection_rules.yaml"
+    if not path.exists():
+        return {"rules": {}}
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return data.get("rules", data)
 
 
-def _evaluate(txn: TransactionModel, companies: dict[str, CompanyModel], recent_counts: dict[str, int]) -> list[dict]:
-    findings = []
-    dest = companies.get(txn.destination_account)
-    src = companies.get(txn.source_account)
-
-    # AML-001: destination suspected gambling
-    if dest and dest.suspected_gambling_link:
-        findings.append(("AML-001", "REVIEW_REQUIRED", {"destination": dest.company_id, "reason": "suspected gambling link"}))
-    else:
-        findings.append(("AML-001", "NO_FINDING", {"destination": txn.destination_account}))
-
-    # AML-002: purpose vs declared business mismatch
-    purpose = (txn.transaction_purpose or "").lower().strip()
-    biz = ((dest.business_type if dest else "") or "").lower()
-    mismatch = bool(purpose and biz and (
-        (purpose in ("invoice", "top up") and biz in ("groceries", "supermarket"))
-        or (purpose == "groceries" and biz in ("gaming",))
-        or (purpose == "invoice" and biz in ("gaming",))  # gambling operator invoiced as generic
-    ))
-    findings.append(("AML-002", "REVIEW_REQUIRED" if mismatch else "NO_FINDING",
-                     {"declared_business": biz or None, "payment_purpose": purpose or None}))
-
-    # AML-003: shared ownership with suspected entity
-    shared = False
-    owner = (dest.owner_id if dest else None) or (src.owner_id if src else None)
-    if owner:
-        for c in companies.values():
-            if c.owner_id == owner and c.suspected_gambling_link and c.company_id != (dest.company_id if dest else ""):
-                shared = True
-                break
-    findings.append(("AML-003", "REVIEW_REQUIRED" if shared else "NO_FINDING", {"owner_id": owner, "shared_with_suspected": shared}))
-
-    # AML-004: inconsistent purpose for source role
-    inconsistent = bool(src and src.suspected_gambling_link and purpose in ("groceries", "salary"))
-    findings.append(("AML-004", "REVIEW_REQUIRED" if inconsistent else "NO_FINDING", {"purpose": purpose, "source_suspected": bool(src and src.suspected_gambling_link)}))
-
-    # AML-005: velocity (destination receive count in window)
-    key = txn.destination_account
-    recent_counts[key] += 1
-    velocity = recent_counts[key] >= 10 or float(txn.amount) >= 5000
-    findings.append(("AML-005", "REVIEW_REQUIRED" if recent_counts[key] >= 10 else "NO_FINDING",
-                     {"destination_account": key, "recent_count": recent_counts[key], "amount": float(txn.amount)}))
-
-    # AML-006: missing docs
-    missing = [f for f in ("transaction_reference", "transaction_purpose") if not getattr(txn, f)]
-    findings.append(("AML-006", "REVIEW_REQUIRED" if missing else "NO_FINDING", {"missing_fields": missing}))
-
-    return [{"rule_id": r, "status": st, "evidence": ev} for r, st, ev in findings]
+def _enabled_rules() -> set[str]:
+    rules = _load_rule_config()
+    enabled = set()
+    for rule_id in DEFAULT_RULE_ORDER:
+        spec = rules.get(rule_id)
+        if isinstance(spec, dict):
+            if spec.get("enabled", True):
+                enabled.add(rule_id)
+        else:
+            enabled.add(rule_id)
+    return enabled
 
 
 def _load_weights_thresholds():
     import yaml
-    from pathlib import Path
     cfg = get_config()
     weights = {
         "AML-001": 0.30, "AML-002": 0.20, "AML-003": 0.15,
@@ -94,6 +65,7 @@ def _load_weights_thresholds():
         weights.update({k: float(v) for k, v in (data.get('factors') or {}).items()})
         thresholds.update({k: float(v) for k, v in (data.get('thresholds') or {}).items()})
     return weights, thresholds
+
 
 WEIGHTS, THRESHOLDS = _load_weights_thresholds()
 
@@ -113,6 +85,8 @@ def main(seed_if_empty: bool = True) -> None:
     cfg = get_config()
     out_dir = Path(cfg.reporting.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    enabled_rules = _enabled_rules()
+    entity_hits_count = 0
 
     with session_scope() as s:
         companies = {c.company_id: c for c in s.scalars(select_companies()).all()}  # type: ignore
@@ -146,47 +120,20 @@ def main(seed_if_empty: bool = True) -> None:
         layer_chains = detect_layering_chains(tx_objs)
 
         for txn in txns:
-            results = _evaluate(txn, companies, recent_counts)
-            # AML-007 mule
-            for acct in (txn.source_account, txn.destination_account):
-                ind = mule_inds.get(acct)
-                if ind and ind["mule_score"] >= 0.6:
-                    results.append({"rule_id":"AML-007","status":"REVIEW_REQUIRED","evidence":ind})
-                    break
-            else:
-                results.append({"rule_id":"AML-007","status":"NO_FINDING","evidence":{}})
-            # AML-008 structuring
-            sh = struct_by_acct.get(txn.source_account, [])
-            if sh:
-                ev = {k:(v.isoformat() if hasattr(v,'isoformat') else v) for k,v in sh[0].items()}
-                results.append({"rule_id":"AML-008","status":"REVIEW_REQUIRED","evidence":ev})
-            else:
-                results.append({"rule_id":"AML-008","status":"NO_FINDING","evidence":{}})
-            # AML-009 shell disguise (simple heuristic)
-            dest = companies.get(txn.destination_account)
-            mismatch = False
-            if dest:
-                purpose = (txn.transaction_purpose or "").lower().strip()
-                biz = (dest.business_type or "").lower()
-                mismatch = bool(purpose and biz and purpose in ("invoice","top up") and biz in ("groceries","gaming"))
-            no_registry = bool(txn.merchant_id and txn.merchant_id not in {c.merchant_id for c in companies.values() if c.merchant_id})
-            shell_hits = sum([mismatch, no_registry, txn.destination_account in {"C-GAMB-001"} and bool(struct_by_acct.get(txn.source_account))])
-            results.append({"rule_id":"AML-009","status":"REVIEW_REQUIRED" if shell_hits>=2 else "NO_FINDING","evidence":{"mismatch":mismatch,"not_in_merchant_registry":no_registry,"hit_count":shell_hits}})
-            # AML-010 layering
-            involved = [c for c in layer_chains if txn.source_account in c["path"] or txn.destination_account in c["path"]]
-            if involved:
-                c0 = involved[0]
-                results.append({"rule_id":"AML-010","status":"REVIEW_REQUIRED","evidence":{"path":c0["path"],"amount":c0["amount"],"duration_hours":c0["duration_hours"],"hops":c0["hops"]}})
-            else:
-                results.append({"rule_id":"AML-010","status":"NO_FINDING","evidence":{}})
-            # AML-011 intermediary
-            is_inter = any(txn.source_account.startswith(p) for p in ("PAY-","PSP-","AGG-"))
-            if is_inter:
-                vague = not txn.transaction_reference or len(txn.transaction_reference) < 6
-                round_settlement = float(txn.amount) % 1000 == 0
-                results.append({"rule_id":"AML-011","status":"REVIEW_REQUIRED" if (vague or round_settlement) else "NO_FINDING","evidence":{"intermediary":txn.source_account,"round_settlement":round_settlement,"reference":txn.transaction_reference}})
-            else:
-                results.append({"rule_id":"AML-011","status":"NO_FINDING","evidence":{}})
+            txn_obj = Txn(
+                transaction_id=txn.transaction_id, source_account=txn.source_account, destination_account=txn.destination_account,
+                amount=txn.amount, currency=txn.currency, transaction_time=txn.transaction_time, payment_channel=txn.payment_channel,
+                transaction_reference=txn.transaction_reference, merchant_id=txn.merchant_id, transaction_purpose=txn.transaction_purpose,
+            )
+            results = evaluate_transaction(
+                txn_obj,
+                companies=companies,
+                recent_counts=recent_counts,
+                mule_by_account=mule_inds,
+                struct_by_account=struct_by_acct,
+                layer_chains=layer_chains,
+                enabled_rules=enabled_rules,
+            )
 
             for r in results:
                 finding = DetectionFindingModel(
@@ -273,7 +220,9 @@ def main(seed_if_empty: bool = True) -> None:
         except Exception:
             pass
 
-        print(f"Pipeline complete. Entities scored: {len(entity_hits)}. Report dir: {out_dir}")
+        entity_hits_count = len(entity_hits)
+
+    print(f"Pipeline complete. Entities scored: {entity_hits_count}. Report dir: {out_dir}")
 
 
 def select_companies():

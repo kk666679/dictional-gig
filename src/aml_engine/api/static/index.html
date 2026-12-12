@@ -123,7 +123,7 @@
       </div>
 
       <nav class="sidebar-nav" aria-label="Primary navigation">
-        <p class="nav-section-label">Workspace</p>
+        <p class="nav-section-label">Intelligence</p>
         <button class="nav-item active" data-route="dashboard">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>
           <span class="nav-label">Dashboard</span>
@@ -132,13 +132,34 @@
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16"/><path d="M7 16V9"/><path d="M12 16V5"/><path d="M17 16v-7"/></svg></span>
           <span class="nav-label">Analytics</span>
         </button>
-        <button class="nav-item" data-route="users">
-          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-          <span class="nav-label">Users</span>
+        <button class="nav-item" data-route="assistant">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4Z"/><path d="M9 14h.01M15 14h.01M9 18h6"/></svg></span>
+          <span class="nav-label">AI Assistant</span>
         </button>
+
+        <p class="nav-section-label">Monitoring & Cases</p>
         <button class="nav-item" data-route="reports">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
-          <span class="nav-label">Reports</span>
+          <span class="nav-label">Cases & Reports</span>
+          <span class="nav-badge" id="nav-badge-alerts" aria-label="Open alerts"></span>
+        </button>
+        <button class="nav-item" data-route="evidence">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span>
+          <span class="nav-label">Evidence & RAG</span>
+        </button>
+
+        <p class="nav-section-label">Operations</p>
+        <button class="nav-item" data-route="agents">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8V4m0 16v-4m8-4h-4M8 12H4m12.95 4.95-2.83-2.83M9.88 9.88 7.05 7.05m9.9 0-2.83 2.83M9.88 14.12l-2.83 2.83"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <span class="nav-label">Agents & Rules</span>
+        </button>
+        <button class="nav-item" data-href="/ui/" data-target="_blank" title="Open the new agent workspace UI">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 8h10"/><path d="M7 12h6"/><path d="M7 16h8"/><rect x="4" y="5" width="16" height="14" rx="2"/></svg></span>
+          <span class="nav-label">Agent Workspace (UI)</span>
+        </button>
+        <button class="nav-item" data-route="users">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <span class="nav-label">Users & Audit</span>
         </button>
         <button class="nav-item" data-route="settings">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 1-2.1-.08l-.15-.09a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.2a2 2 0 0 1-1 1.72l-.15.1a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.1a2 2 0 0 1 2.1-.07l.15.09a2 2 0 0 1 1 1.74V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 1 2.1.08l.15.09a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.2a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2.1.07l-.15-.09a2 2 0 0 1-1-1.74V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/></svg></span>
@@ -149,6 +170,15 @@
       <div class="sidebar-spacer"></div>
 
       <div class="sidebar-foot">
+        <div class="sidebar-status" id="sidebar-status">
+          <div class="sidebar-status-row">
+            <span class="dot warn pulse" id="sidebar-live-dot"></span>
+            <div class="sidebar-status-text">
+              <div class="sidebar-status-title">Live monitoring</div>
+              <div class="sidebar-status-sub" id="sidebar-live-sub">Connecting…</div>
+            </div>
+          </div>
+        </div>
         <div class="sidebar-user">
           <div class="avatar" id="sidebar-avatar">A</div>
           <div class="sidebar-user-meta">
@@ -286,6 +316,13 @@
               <div class="stat-value" data-kpi="cases_open">—</div>
               <div class="stat-meta">Human-in-the-loop investigations</div>
             </article>
+          </div>
+
+          <div class="stats-grid stats-grid-4 compact-kpis">
+            <article class="stat-card compact"><div class="stat-label">Customers monitored</div><div class="stat-value sm" data-kpi="customers_total">—</div><div class="stat-meta">Company/entity records</div></article>
+            <article class="stat-card compact"><div class="stat-label">High-risk entities</div><div class="stat-value sm" data-kpi="high_risk_entities">—</div><div class="stat-meta">Latest HIGH classifications</div></article>
+            <article class="stat-card compact"><div class="stat-label">Sanctions / PEP / Adverse media</div><div class="stat-value sm"><span data-kpi="sanctions_screening_matches">—</span> / <span data-kpi="pep_screening_matches">—</span> / <span data-kpi="adverse_media_items">—</span></div><div class="stat-meta">Intelligence entries by category</div></article>
+            <article class="stat-card compact"><div class="stat-label">Pending compliance actions</div><div class="stat-value sm" data-kpi="pending_compliance_actions">—</div><div class="stat-meta">Untriaged alerts + EDD + missing STR drafts</div></article>
           </div>
 
           <div class="panel-grid panel-grid-main">
@@ -589,6 +626,22 @@
               </div>
             </div>
           </article>
+
+          <article class="panel">
+            <div class="panel-head panel-head-wrap">
+              <div>
+                <h3>Audit log</h3>
+                <p class="muted">Recent audited actions (case actions, agent actions, approvals). Visible to authorized roles.</p>
+              </div>
+              <div class="panel-actions"><button type="button" class="btn secondary" id="audit-refresh-btn">Refresh audit</button></div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Case</th><th>Detail</th></tr></thead>
+                <tbody id="audit-table-body"><tr><td colspan="5" class="table-empty">Loading audit records…</td></tr></tbody>
+              </table>
+            </div>
+          </article>
         </section>
         <!-- REPORTS -->
         <section class="route-view" id="route-reports">
@@ -665,8 +718,391 @@
               <ul class="activity-list activity-list-tall" id="alert-feed"></ul>
             </article>
           </div>
+
+          <div class="panel-grid panel-grid-secondary">
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>STR filing pipeline</h3>
+                  <p class="muted">From draft to regulator outcome. Tracks reporting throughput.</p>
+                </div>
+                <span class="panel-meta" id="funnel-total-meta">—</span>
+              </div>
+              <div class="funnel-list" id="str-funnel-list">
+                <div class="empty-state">Loading STR funnel…</div>
+              </div>
+            </article>
+
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>EDD actions</h3>
+                  <p class="muted">Enhanced due diligence requests and enforcement actions (approval-gated).</p>
+                </div>
+                <span class="panel-meta" id="edd-total-meta">—</span>
+              </div>
+              <div class="metric-stack" id="edd-metrics">
+                <div class="metric-row"><span class="metric-label">Total actions</span><span class="metric-value" id="edd-total">0</span></div>
+                <div class="metric-row"><span class="metric-label">Pending approval</span><span class="metric-value warn" id="edd-pending">0</span></div>
+                <div class="metric-row"><span class="metric-label">Approved</span><span class="metric-value ok" id="edd-approved">0</span></div>
+                <div class="metric-row"><span class="metric-label">Blocked accounts</span><span class="metric-value danger" id="edd-blocked">0</span></div>
+              </div>
+            </article>
+
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Intelligence & data safety</h3>
+                  <p class="muted">PII protection and LLM gateway status from runtime config.</p>
+                </div>
+                <span class="badge-pill" id="intel-config-badge">checking</span>
+              </div>
+              <div class="intel-status-grid">
+                <div class="intel-status-item">
+                  <span class="intel-status-label">PII redaction</span>
+                  <span class="status-pill neutral" id="intel-pii-status"><span class="status-dot"></span>Unknown</span>
+                </div>
+                <div class="intel-status-item">
+                  <span class="intel-status-label">PII engine</span>
+                  <span class="intel-status-value" id="intel-pii-engine">—</span>
+                </div>
+                <div class="intel-status-item">
+                  <span class="intel-status-label">LLM gateway</span>
+                  <span class="status-pill neutral" id="intel-llm-status"><span class="status-dot"></span>Unknown</span>
+                </div>
+                <div class="intel-status-item">
+                  <span class="intel-status-label">Model / provider</span>
+                  <span class="intel-status-value" id="intel-llm-model">—</span>
+                </div>
+              </div>
+              <div class="intel-note muted" id="intel-config-note">Loads from the intelligence config endpoint.</div>
+            </article>
+          </div>
+
+          <div class="panel-grid panel-grid-main">
+            <article class="panel panel-span-8">
+              <div class="panel-head panel-head-wrap">
+                <div>
+                  <h3>Action queue (approvals)</h3>
+                  <p class="muted">Human-in-the-loop controls: approve/execute EDD actions and advance STR filings. Actions are audited.</p>
+                </div>
+                <div class="panel-actions">
+                  <div class="segmented" id="queue-segmented" role="tablist" aria-label="Queue type">
+                    <button type="button" class="segmented-btn active" data-queue-tab="edd" role="tab" aria-selected="true">EDD actions</button>
+                    <button type="button" class="segmented-btn" data-queue-tab="str" role="tab" aria-selected="false">STR filings</button>
+                  </div>
+                  <button type="button" class="btn secondary" id="queue-refresh-btn">Refresh queue</button>
+                </div>
+              </div>
+
+              <div class="queue-pane active" id="queue-pane-edd">
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Account</th>
+                        <th>Action</th>
+                        <th>Status</th>
+                        <th>Requested by</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="edd-queue-body">
+                      <tr><td colspan="6" class="table-empty">Loading EDD actions…</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="queue-pane" id="queue-pane-str">
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Filing</th>
+                        <th>Case</th>
+                        <th>Status</th>
+                        <th>Regulator ref</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="str-queue-body">
+                      <tr><td colspan="5" class="table-empty">Loading STR filings…</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div id="queue-msg" class="form-message" role="status" aria-live="polite" style="margin-top:12px;min-height:20px"></div>
+            </article>
+
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Case plan & tool trace</h3>
+                  <p class="muted">Deterministic workflow state and audited actions for the selected case.</p>
+                </div>
+                <span class="panel-meta" id="tool-trace-case">No case selected</span>
+              </div>
+              <div class="plan-block" id="case-plan">
+                <div class="plan-title-row">
+                  <span class="plan-label">Investigation plan</span>
+                  <span class="badge-pill" id="case-plan-badge">No case</span>
+                </div>
+                <ol class="plan-steps" id="case-plan-steps">
+                  <li class="plan-step pending"><span class="plan-step-dot"></span><span class="plan-step-text">Select a case to see workflow progress.</span></li>
+                </ol>
+              </div>
+              <div class="trace-divider"></div>
+              <div class="tool-trace" id="tool-trace-list">
+                <div class="empty-state">Select a case to view its action trace.</div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-head panel-head-wrap">
+              <div>
+                <h3>PII redaction check</h3>
+                <p class="muted">Scan text before sharing externally. Uses the configured PII scrubber (Presidio/regex). No data is stored.</p>
+              </div>
+              <div class="panel-actions">
+                <span class="panel-meta" id="pii-scan-meta">Local safety tool</span>
+              </div>
+            </div>
+            <div class="pii-tool">
+              <label class="field pii-tool-input">
+                <span>Text to scan</span>
+                <textarea id="pii-scan-input" rows="5" placeholder="Paste narrative, notes, or prompt text to check for PII before export or LLM use..."></textarea>
+              </label>
+              <div class="pii-tool-actions">
+                <button type="button" class="btn secondary" id="pii-scan-btn">Scan & redact</button>
+                <button type="button" class="btn secondary" id="pii-clear-btn">Clear</button>
+                <span class="form-message" id="pii-scan-msg" role="status" aria-live="polite"></span>
+              </div>
+              <div class="pii-result-grid">
+                <div class="pii-result-card">
+                  <div class="pii-result-head">
+                    <strong>Redacted output</strong>
+                    <button type="button" class="table-link-btn" id="pii-copy-btn">Copy</button>
+                  </div>
+                  <pre id="pii-redacted-output" class="pii-output">Redacted text will appear here.</pre>
+                </div>
+                <div class="pii-result-card">
+                  <div class="pii-result-head">
+                    <strong>Findings</strong>
+                    <span class="panel-meta" id="pii-findings-count">0</span>
+                  </div>
+                  <ul class="detail-list" id="pii-findings-list">
+                    <li class="muted">No scan run yet.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
         </section>
-        <!-- SETTINGS -->
+        <!-- AI ASSISTANT -->
+        <section class="route-view" id="route-assistant">
+          <div class="panel-grid panel-grid-main">
+            <article class="panel panel-span-8">
+              <div class="panel-head panel-head-wrap">
+                <div>
+                  <h3>AML Intelligence Assistant</h3>
+                  <p class="muted">Grounded answers from authorized platform data (alerts, cases, transactions, STR/EDD) and optional case evidence/agent analysis. Not a legal determination.</p>
+                </div>
+                <div class="panel-actions">
+                  <button type="button" class="btn secondary" id="assistant-clear-btn">Clear conversation</button>
+                </div>
+              </div>
+              <div class="assistant-layout">
+                <div class="assistant-context-bar" id="assistant-context-bar">
+                  <span class="badge-pill">Snapshot loaded from live data</span>
+                  <span class="muted" id="assistant-context-meta">Loading assistant context…</span>
+                </div>
+                <div class="assistant-messages" id="assistant-messages" aria-live="polite">
+                  <div class="assistant-empty">
+                    <strong>Ask a question</strong>
+                    <p class="muted">Examples: “What are the highest-risk AML alerts?”, “Summarize pending compliance reviews”, “Explain why this entity was flagged”. Provide a case ID for case-specific evidence answers.</p>
+                  </div>
+                </div>
+                <form id="assistant-form" class="assistant-form" novalidate>
+                  <div class="assistant-input-row">
+                    <label class="field assistant-field">
+                      <span>Question</span>
+                      <textarea id="assistant-question" rows="3" placeholder="Ask about alerts, cases, entities, transactions, STR/EDD actions, or request a case summary..."></textarea>
+                    </label>
+                  </div>
+                  <div class="assistant-controls">
+                    <label class="field assistant-small"><span>Case ID (optional)</span><input id="assistant-case-id" type="text" placeholder="CASE-..." /></label>
+                    <label class="field assistant-small"><span>Entity ID (optional)</span><input id="assistant-entity-id" type="text" placeholder="C-..." /></label>
+                    <label class="checkline"><input id="assistant-use-rag" type="checkbox" checked /> <span>Use case evidence (RAG)</span></label>
+                    <label class="checkline"><input id="assistant-use-agents" type="checkbox" checked /> <span>Use agent analysis</span></label>
+                    <button type="submit" class="btn primary" id="assistant-send-btn">Ask assistant</button>
+                  </div>
+                  <div id="assistant-msg" class="form-message" role="status" aria-live="polite"></div>
+                </form>
+              </div>
+            </article>
+
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Context & guardrails</h3>
+                  <p class="muted">What the assistant can use.</p>
+                </div>
+              </div>
+              <div class="metric-stack">
+                <div class="metric-row"><span class="metric-label">LLM gateway</span><span class="metric-value sm" id="assistant-llm-status">—</span></div>
+                <div class="metric-row"><span class="metric-label">RAG enabled</span><span class="metric-value sm" id="assistant-rag-status">—</span></div>
+                <div class="metric-row"><span class="metric-label">Open alerts</span><span class="metric-value sm" id="assistant-snap-alerts">—</span></div>
+                <div class="metric-row"><span class="metric-label">High-risk entities</span><span class="metric-value sm" id="assistant-snap-high">—</span></div>
+                <div class="metric-row"><span class="metric-label">Open cases</span><span class="metric-value sm" id="assistant-snap-cases">—</span></div>
+              </div>
+              <div class="callout info" style="margin-top:14px">
+                <strong>Human review required</strong>
+                <p>AI output is review support only. It must not be used as a legal determination, automatic STR filing, or automatic case closure.</p>
+              </div>
+              <div class="callout warn" style="margin-top:10px">
+                <strong>Data boundary</strong>
+                <p>Responses are based on authorized application data and, when selected, case evidence indexed in RAG. Sensitive outputs remain subject to RBAC and audit controls.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- EVIDENCE & RAG -->
+        <section class="route-view" id="route-evidence">
+          <div class="panel-grid panel-grid-main">
+            <article class="panel panel-span-8">
+              <div class="panel-head panel-head-wrap">
+                <div>
+                  <h3>RAG knowledge search</h3>
+                  <p class="muted">Search indexed case evidence and knowledge using the existing Python RAG pipeline. Results include source references.</p>
+                </div>
+                <div class="panel-actions">
+                  <span class="panel-meta" id="rag-status-meta">RAG status: checking…</span>
+                </div>
+              </div>
+              <div class="form-grid" style="margin-bottom:14px">
+                <label class="field"><span>Case ID</span><input id="rag-case-id" type="text" placeholder="CASE-..." /></label>
+                <label class="field"><span>Question / search query</span><input id="rag-question" type="text" placeholder="e.g. What documents support the source of funds?" /></label>
+              </div>
+              <div class="panel-actions" style="margin-bottom:12px">
+                <button type="button" class="btn primary" id="rag-query-btn">Search evidence</button>
+                <span id="rag-msg" class="form-message" role="status" aria-live="polite"></span>
+              </div>
+              <div class="detail-block">
+                <div class="detail-label">Answer</div>
+                <div id="rag-answer" class="ai-answer">No query run yet.</div>
+              </div>
+              <div class="detail-block">
+                <div class="detail-label">Citations / retrieved evidence</div>
+                <div id="rag-citations" class="table-wrap"><div class="table-empty">No citations yet.</div></div>
+              </div>
+            </article>
+
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>Ingest text evidence</h3>
+                  <p class="muted">Add case notes or document text to the RAG index (authorized users only).</p>
+                </div>
+              </div>
+              <form id="rag-ingest-form" class="form-grid" novalidate>
+                <label class="field"><span>Case ID</span><input id="rag-ingest-case" type="text" placeholder="CASE-..." required /></label>
+                <label class="field"><span>Source name</span><input id="rag-ingest-source" type="text" placeholder="e.g. investigator_note.txt" required /></label>
+                <label class="field"><span>Text content</span><textarea id="rag-ingest-text" rows="6" placeholder="Paste authorized case evidence text..."></textarea></label>
+                <div class="form-actions">
+                  <div id="rag-ingest-msg" class="form-message" role="status" aria-live="polite"></div>
+                  <button type="submit" class="btn primary">Ingest text</button>
+                </div>
+              </form>
+              <div class="callout info" style="margin-top:12px">
+                <strong>File upload</strong>
+                <p>Document file upload is available via the existing evidence API (<code>/evidence/{case_id}/upload</code>) and is audited. Use authorized case documents only.</p>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-head panel-head-wrap">
+              <div>
+                <h3>Intelligence entries</h3>
+                <p class="muted">Screening/adverse-media/regulator intelligence records stored in the platform.</p>
+              </div>
+              <div class="panel-actions"><button type="button" class="btn secondary" id="intel-refresh-btn">Refresh</button></div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Entity</th><th>Category</th><th>Severity</th><th>Title</th><th>Source</th><th>Received</th></tr></thead>
+                <tbody id="intel-table-body"><tr><td colspan="6" class="table-empty">Loading intelligence entries…</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- AGENTS & RULES -->
+        <section class="route-view" id="route-agents">
+          <div class="panel-grid panel-grid-main">
+            <article class="panel panel-span-8">
+              <div class="panel-head panel-head-wrap">
+                <div>
+                  <h3>Agent operations</h3>
+                  <p class="muted">Run approved agent workflows using existing backend orchestration. Results are review-support outputs and are audited where configured.</p>
+                </div>
+                <div class="panel-actions"><button type="button" class="btn secondary" id="agents-refresh-btn">Refresh agents</button></div>
+              </div>
+              <div class="form-grid">
+                <label class="field"><span>Agent</span><select id="agent-select"><option value="">Loading agents…</option></select></label>
+                <label class="field"><span>Goal / question</span><input id="agent-goal" type="text" placeholder="e.g. triage this case and summarize key risk indicators" /></label>
+                <label class="field"><span>Case ID (optional)</span><input id="agent-case-id" type="text" placeholder="CASE-..." /></label>
+                <label class="field"><span>Entity ID (optional)</span><input id="agent-entity-id" type="text" placeholder="C-..." /></label>
+              </div>
+              <div class="panel-actions" style="margin:12px 0">
+                <button type="button" class="btn primary" id="agent-run-btn">Run agent</button>
+                <span id="agent-msg" class="form-message" role="status" aria-live="polite"></span>
+              </div>
+              <div class="detail-block">
+                <div class="detail-label">Agent result</div>
+                <pre id="agent-result" class="pii-output">No agent run yet.</pre>
+              </div>
+            </article>
+
+            <article class="panel panel-span-4">
+              <div class="panel-head">
+                <div>
+                  <h3>System status</h3>
+                  <p class="muted">Runtime status from existing health/MCP/graph endpoints.</p>
+                </div>
+              </div>
+              <div class="metric-stack">
+                <div class="metric-row"><span class="metric-label">API health</span><span class="metric-value sm" id="status-health">—</span></div>
+                <div class="metric-row"><span class="metric-label">MCP server</span><span class="metric-value sm" id="status-mcp">—</span></div>
+                <div class="metric-row"><span class="metric-label">Graph</span><span class="metric-value sm" id="status-graph">—</span></div>
+                <div class="metric-row"><span class="metric-label">RAG</span><span class="metric-value sm" id="status-rag">—</span></div>
+              </div>
+              <div class="callout info" style="margin-top:12px"><strong>Safety</strong><p>Agent execution is server-side RBAC controlled. Destructive/external actions are not exposed through this console.</p></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-head panel-head-wrap">
+              <div>
+                <h3>Detection rules</h3>
+                <p class="muted">Configured AML rules (AML-001..AML-011). Enable/disable requires admin or compliance officer role.</p>
+              </div>
+              <div class="panel-actions"><button type="button" class="btn secondary" id="rules-refresh-btn">Refresh rules</button></div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Rule</th><th>Enabled</th><th>Description</th><th>Typology</th><th></th></tr></thead>
+                <tbody id="rules-table-body"><tr><td colspan="5" class="table-empty">Loading rules…</td></tr></tbody>
+              </table>
+            </div>
+            <div id="rules-msg" class="form-message" role="status" aria-live="polite" style="margin-top:10px"></div>
+          </article>
+        </section>
+
         <section class="route-view" id="route-settings">
           <div class="settings-layout">
             <article class="panel settings-nav-panel">

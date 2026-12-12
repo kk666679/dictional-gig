@@ -117,6 +117,12 @@
     structs: [],
     funnel: null,
     edd: null,
+    eddActions: [],
+    strFilings: [],
+    queueTab: 'edd',
+    selectedCaseId: null,
+    caseAudit: [],
+    intelConfig: null,
     charts: {},
     refreshTimer: null,
     sse: null,
@@ -169,14 +175,39 @@
     graph: () => apiFetch('/api/dashboard/flow-graph'),
     entity: (id) => apiFetch(`/api/dashboard/entity/${encodeURIComponent(id)}`),
     cases: () => apiFetch('/investigations'),
+    caseAudit: (caseId) => apiFetch(`/investigations/${encodeURIComponent(caseId)}/audit`).catch(() => []),
     transactions: () => apiFetch('/transactions'),
     mules: () => apiFetch('/api/dashboard/mule-map').catch(() => []),
     structs: () => apiFetch('/api/dashboard/structuring-timeline').catch(() => []),
     funnel: () => apiFetch('/api/dashboard/str-funnel').catch(() => ({})),
     edd: () => apiFetch('/api/dashboard/edd-summary').catch(() => ({})),
+    eddList: () => apiFetch('/api/edd').catch(() => []),
+    eddApprove: (id) => apiFetch(`/api/edd/${id}/approve`, { method: 'POST' }),
+    eddExecute: (id) => apiFetch(`/api/edd/${id}/execute`, { method: 'POST' }),
+    strList: () => apiFetch('/api/str').catch(() => []),
+    strSubmit: (id, body) => apiFetch(`/api/str/${id}/submit`, { method: 'POST', body: JSON.stringify(body) }),
+    strAcknowledge: (id) => apiFetch(`/api/str/${id}/acknowledge`, { method: 'POST' }),
+    strOutcome: (id, body) => apiFetch(`/api/str/${id}/outcome`, { method: 'POST', body: JSON.stringify(body) }),
+    intelConfig: () => apiFetch('/api/intelligence/config/status').catch(() => null),
+    piiScan: (body) => apiFetch('/api/intelligence/pii/scan', { method: 'POST', body: JSON.stringify(body) }),
     triage: (id, body) => apiFetch(`/alerts/${id}/triage`, { method: 'POST', body: JSON.stringify(body) }),
     strDraft: (caseId) => apiFetch(`/investigations/${encodeURIComponent(caseId)}/str`),
-    saveStr: (caseId, body) => apiFetch(`/investigations/${encodeURIComponent(caseId)}/str`, { method: 'PATCH', body: JSON.stringify(body) }),
+    assistantContext: () => apiFetch('/api/assistant/context'),
+    assistantAsk: (body) => apiFetch('/api/assistant/ask', { method: 'POST', body: JSON.stringify(body) }),
+    ragStatus: () => apiFetch('/rag/status').catch(() => null),
+    ragIngestText: (body) => apiFetch('/rag/ingest/text', { method: 'POST', body: JSON.stringify(body) }),
+    ragQuery: (body) => apiFetch('/rag/query', { method: 'POST', body: JSON.stringify(body) }),
+    evidenceSearch: (caseId, q, k=5) => apiFetch(`/evidence/${encodeURIComponent(caseId)}/search?q=${encodeURIComponent(q)}&k=${encodeURIComponent(k)}`),
+    audit: (limit=100, caseId='') => apiFetch(`/api/audit?limit=${encodeURIComponent(limit)}${caseId ? `&case_id=${encodeURIComponent(caseId)}` : ''}`).catch(() => []),
+    rules: () => apiFetch('/rules').catch(() => ({ rules: {} })),
+    rulePatch: (id, body) => apiFetch(`/rules/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    agents: () => apiFetch('/agents').catch(() => []),
+    agentSkills: () => apiFetch('/agents/skills').catch(() => []),
+    runAgent: (name, body) => apiFetch(`/agents/run/${encodeURIComponent(name)}`, { method: 'POST', body: JSON.stringify(body) }),
+    mcpStatus: () => apiFetch('/mcp/status').catch(() => null),
+    graphStatus: () => apiFetch('/graph/status').catch(() => null),
+    health: () => apiFetch('/health').catch(() => null),
+    intelligence: () => apiFetch('/api/intelligence?limit=100').catch(() => []),
   };
   // ---------- Theme ----------
   function getSystemTheme() {
@@ -236,10 +267,13 @@
 
   // ---------- Navigation / Shell ----------
   const routeMeta = {
-    dashboard: { title: 'Dashboard', eyebrow: 'Overview', subtitle: 'Monitor transactions, alerts, and risk in real time.' },
-    analytics: { title: 'Analytics', eyebrow: 'Insights', subtitle: 'Explore network relationships, trends, and risk signals.' },
-    users: { title: 'Users', eyebrow: 'Access', subtitle: 'Review account access and role assignments.' },
-    reports: { title: 'Reports', eyebrow: 'Investigations', subtitle: 'Track cases and review STR reporting activity.' },
+    dashboard: { title: 'Dashboard', eyebrow: 'Intelligence Overview', subtitle: 'Monitor transactions, alerts, compliance actions, and risk in real time.' },
+    analytics: { title: 'Analytics', eyebrow: 'Risk & Network Intelligence', subtitle: 'Explore network relationships, trends, and risk signals.' },
+    assistant: { title: 'AI Assistant', eyebrow: 'AI Intelligence', subtitle: 'Ask grounded AML questions using authorized platform data and case evidence.' },
+    reports: { title: 'Cases & Reports', eyebrow: 'Investigations', subtitle: 'Track cases, STR/EDD actions, and live alert handling.' },
+    evidence: { title: 'Evidence & RAG', eyebrow: 'Knowledge & Evidence', subtitle: 'Search case evidence and ingest documents through the existing RAG pipeline.' },
+    agents: { title: 'Agents & Rules', eyebrow: 'Operations', subtitle: 'Run approved agent workflows and review detection rule configuration.' },
+    users: { title: 'Users & Audit', eyebrow: 'Access & Governance', subtitle: 'Review account access, roles, and audit activity.' },
     settings: { title: 'Settings', eyebrow: 'Workspace', subtitle: 'Manage your profile, security, and preferences.' },
   };
 
@@ -267,7 +301,10 @@
         });
       });
     }
-    if (next === 'users') loadUsers().catch(() => {});
+    if (next === 'users') { loadUsers().catch(() => {}); loadAudit().catch(() => {}); }
+    if (next === 'assistant') loadAssistantContext().catch(() => {});
+    if (next === 'evidence') { loadRagStatus().catch(() => {}); loadIntelligence().catch(() => {}); }
+    if (next === 'agents') { loadAgents().catch(() => {}); loadRules().catch(() => {}); loadSystemStatus().catch(() => {}); }
     if (location.hash !== `#/${next}`) {
       history.replaceState(null, '', `#/${next}`);
     }
@@ -461,7 +498,7 @@
   async function loadAll(opts = {}) {
     const silent = !!opts.silent;
     try {
-      const [summary, trends, risk, top, alerts, insights, graph, cases, transactions, mules, structs, funnel, edd] = await Promise.all([
+      const [summary, trends, risk, top, alerts, insights, graph, cases, transactions, mules, structs, funnel, edd, intelConfig, eddActions, strFilings] = await Promise.all([
         API.summary(),
         API.trends(),
         API.risk(),
@@ -475,6 +512,9 @@
         API.structs(),
         API.funnel(),
         API.edd(),
+        API.intelConfig(),
+        API.eddList(),
+        API.strList(),
       ]);
 
       state.summary = summary;
@@ -489,6 +529,9 @@
       state.structs = structs || [];
       state.funnel = funnel || {};
       state.edd = edd || {};
+      state.eddActions = Array.isArray(eddActions) ? eddActions : [];
+      state.strFilings = Array.isArray(strFilings) ? strFilings : [];
+      state.intelConfig = intelConfig;
 
       renderSummary(summary);
       renderCharts();
@@ -501,6 +544,9 @@
       renderStructs(state.structs);
       renderFunnel(state.funnel);
       renderEdd(state.edd);
+      renderIntelConfig(state.intelConfig);
+      renderActionQueue();
+      renderCaseTrace();
       renderNetwork(false);
       renderAnalyticsCharts(false);
       syncNotificationsFromAlerts(state.alerts);
@@ -521,6 +567,12 @@
     set('alerts_open', s.alerts_open);
     set('avg_risk', s.avg_risk, (v) => Number(v || 0).toFixed(2));
     set('cases_open', s.cases_open);
+    set('customers_total', s.customers_total);
+    set('high_risk_entities', s.high_risk_entities);
+    set('sanctions_screening_matches', s.sanctions_screening_matches);
+    set('pep_screening_matches', s.pep_screening_matches);
+    set('adverse_media_items', s.adverse_media_items);
+    set('pending_compliance_actions', s.pending_compliance_actions);
 
     const delta = Number(s.delta_transactions || 0);
     const deltaEl = $('#kpi-transactions-delta');
@@ -541,6 +593,15 @@
     if (totalCases) totalCases.textContent = fmtNumber((state.cases || []).length);
     const repUntriaged = $('#reports-untriaged');
     if (repUntriaged) repUntriaged.textContent = fmtNumber(untriaged);
+
+    // Sidebar badge
+    const badge = $('#nav-badge-alerts');
+    if (badge) {
+      const n = Number(s.alerts_open || 0);
+      badge.textContent = n > 99 ? '99+' : (n > 0 ? String(n) : '');
+      badge.classList.toggle('show', n > 0);
+      badge.title = n > 0 ? `${n} open alert${n === 1 ? '' : 's'}` : '';
+    }
   }
 
   function palette() {
@@ -953,8 +1014,9 @@
     tbody.innerHTML = rows.slice(0, 50).map(c => {
       const status = String(c.status || 'OPEN').toUpperCase();
       const cls = status === 'CLOSED' ? 'ok' : status === 'OPEN' ? 'warn' : 'neutral';
+      const selected = state.selectedCaseId && String(state.selectedCaseId) === String(c.case_id);
       return `
-        <tr>
+        <tr${selected ? ' class="row-selected"' : ''}>
           <td class="mono">${esc(c.case_id || '—')}</td>
           <td>
             <div class="user-name">${esc(c.entity_id || '—')}</div>
@@ -963,7 +1025,8 @@
           <td><span class="status-pill ${cls}"><span class="status-dot"></span>${esc(status)}</span></td>
           <td class="muted-cell">${esc(fmtDay(c.created_at))}</td>
           <td>
-            <div style="display:flex;gap:8px;justify-content:flex-end">
+            <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+              <button class="table-link-btn" data-case-trace="${esc(c.case_id || '')}">Trace</button>
               <button class="table-link-btn" data-case-str="${esc(c.case_id || '')}">STR</button>
               <button class="table-link-btn" data-entity="${esc(c.entity_id || '')}">Entity</button>
             </div>
@@ -1051,6 +1114,49 @@
         <div class="entity-side"><span class="status-pill warn"><span class="status-dot"></span>Signal</span></div>
       </li>
     `).join('');
+  }
+
+  function renderFunnel(funnel) {
+    const f = funnel || {};
+    const by = f.by_status || {};
+    const total = Number(f.total || 0);
+    const stages = [
+      { key: 'DRAFT', label: 'Draft', cls: 'neutral' },
+      { key: 'FILED', label: 'Filed', cls: 'info' },
+      { key: 'ACKNOWLEDGED', label: 'Acknowledged', cls: 'ok' },
+      { key: 'UNDER_INVESTIGATION', label: 'Under investigation', cls: 'warn' },
+      { key: 'PROSECUTED', label: 'Prosecuted', cls: 'danger' },
+      { key: 'CLOSED_NO_ACTION', label: 'Closed (no action)', cls: 'neutral' },
+    ];
+    const max = Math.max(1, ...stages.map(s => Number(by[s.key] || 0)));
+
+    const list = $('#str-funnel-list');
+    if (list) {
+      list.innerHTML = stages.map(stage => {
+        const value = Number(by[stage.key] || 0);
+        const pct = (value / max) * 100;
+        return `
+          <div class="funnel-row">
+            <div class="funnel-row-head">
+              <span class="funnel-label">${esc(stage.label)}</span>
+              <span class="funnel-value">${fmtNumber(value)}</span>
+            </div>
+            <div class="funnel-track">
+              <div class="funnel-fill ${esc(stage.cls)}" style="width:${pct.toFixed(2)}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    const totalMeta = $('#funnel-total-meta');
+    if (totalMeta) totalMeta.textContent = total ? `${fmtNumber(total)} total` : 'No filings';
+
+    const reportsFiled = $('#reports-filed');
+    if (reportsFiled) reportsFiled.textContent = fmtNumber(f.filed ?? by.FILED ?? 0);
+    const kpiFiled = $('#kpi-filed');
+    if (kpiFiled) kpiFiled.textContent = fmtNumber(f.filed ?? 0);
+    const kpiProsecuted = $('#kpi-prosecuted');
+    if (kpiProsecuted) kpiProsecuted.textContent = fmtNumber(f.prosecuted ?? by.PROSECUTED ?? 0);
   }
 
   function renderFlowBars() {
@@ -1280,8 +1386,288 @@
 
 
   function renderEdd(edd) {
+    const e = edd || {};
+    const byStatus = e.by_status || {};
+    const byAction = e.by_action || {};
+    const blockedCount = Number(byAction.BLOCK ?? e.blocked ?? 0);
+
     const blocked = $('#kpi-blocked');
-    if (blocked) blocked.textContent = fmtNumber(edd?.by_action?.BLOCK ?? edd?.blocked ?? 0);
+    if (blocked) blocked.textContent = fmtNumber(blockedCount);
+    const totalEl = $('#edd-total');
+    if (totalEl) totalEl.textContent = fmtNumber(e.total || 0);
+    const pendingEl = $('#edd-pending');
+    if (pendingEl) pendingEl.textContent = fmtNumber(byStatus.PENDING || 0);
+    const approvedEl = $('#edd-approved');
+    if (approvedEl) approvedEl.textContent = fmtNumber(byStatus.APPROVED || 0);
+    const eddBlocked = $('#edd-blocked');
+    if (eddBlocked) eddBlocked.textContent = fmtNumber(blockedCount);
+    const meta = $('#edd-total-meta');
+    if (meta) meta.textContent = e.total ? `${fmtNumber(e.total)} action(s)` : 'No actions';
+  }
+
+  function renderIntelConfig(cfg) {
+    const badge = $('#intel-config-badge');
+    const piiStatus = $('#intel-pii-status');
+    const piiEngine = $('#intel-pii-engine');
+    const llmStatus = $('#intel-llm-status');
+    const llmModel = $('#intel-llm-model');
+    const note = $('#intel-config-note');
+    if (!badge && !piiStatus) return;
+
+    if (!cfg) {
+      if (badge) badge.textContent = 'unavailable';
+      if (note) note.textContent = 'Intelligence config unavailable (endpoint missing or access denied).';
+      return;
+    }
+
+    const piiEnabled = !!cfg?.pii?.enabled;
+    const piiMode = cfg?.pii?.use_presidio ? 'Presidio + regex fallback' : 'Regex rules';
+    if (piiStatus) {
+      piiStatus.className = `status-pill ${piiEnabled ? 'ok' : 'warn'}`;
+      piiStatus.innerHTML = `<span class="status-dot"></span>${piiEnabled ? 'Enabled' : 'Disabled'}`;
+    }
+    if (piiEngine) piiEngine.textContent = piiEnabled ? piiMode : 'Off';
+
+    const llmEnabled = !!cfg?.llm?.enabled;
+    const provider = cfg?.llm?.provider || '—';
+    const model = cfg?.llm?.model || '—';
+    if (llmStatus) {
+      llmStatus.className = `status-pill ${llmEnabled ? 'ok' : 'neutral'}`;
+      llmStatus.innerHTML = `<span class="status-dot"></span>${llmEnabled ? 'Enabled' : 'Disabled'}`;
+    }
+    if (llmModel) llmModel.textContent = llmEnabled ? `${provider} / ${model}` : 'Disabled (no external calls)';
+
+    if (badge) badge.textContent = llmEnabled ? 'llm on' : 'llm off';
+    if (note) {
+      const redact = cfg?.llm?.redact_pii ? 'PII redaction before LLM: on' : 'PII redaction before LLM: off';
+      note.textContent = redact;
+    }
+  }
+
+  function setQueueTab(tab) {
+    state.queueTab = tab === 'str' ? 'str' : 'edd';
+    $$('#queue-segmented [data-queue-tab]').forEach(btn => {
+      const active = btn.dataset.queueTab === state.queueTab;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    $('#queue-pane-edd')?.classList.toggle('active', state.queueTab === 'edd');
+    $('#queue-pane-str')?.classList.toggle('active', state.queueTab === 'str');
+  }
+
+  function queueMsg(text, kind = '') {
+    const el = $('#queue-msg');
+    if (!el) return;
+    el.className = `form-message ${kind}`.trim();
+    el.textContent = text || '';
+  }
+
+  function renderActionQueue() {
+    const eddBody = $('#edd-queue-body');
+    const strBody = $('#str-queue-body');
+    const eddRows = (state.eddActions || []).slice().sort((a,b) => Number(b.id||0)-Number(a.id||0)).slice(0, 20);
+    const strRows = (state.strFilings || []).slice().sort((a,b) => Number(b.id||0)-Number(a.id||0)).slice(0, 20);
+
+    if (eddBody) {
+      if (!eddRows.length) {
+        eddBody.innerHTML = '<tr><td colspan="6" class="table-empty">No EDD actions.</td></tr>';
+      } else {
+        eddBody.innerHTML = eddRows.map(r => {
+          const status = String(r.status || 'PENDING').toUpperCase();
+          const pillCls = status === 'EXECUTED' ? 'ok' : status === 'APPROVED' ? 'info' : status === 'REJECTED' ? 'danger' : 'warn';
+          const canApprove = status === 'PENDING';
+          const canExecute = status === 'APPROVED';
+          return `
+            <tr>
+              <td class="mono">#${esc(r.id)}</td>
+              <td class="mono">${esc(r.account_id || '—')}</td>
+              <td><span class="status-pill neutral"><span class="status-dot"></span>${esc(r.action || '—')}</span></td>
+              <td><span class="status-pill ${pillCls}"><span class="status-dot"></span>${esc(status)}</span></td>
+              <td class="muted-cell">${esc(r.requested_by || '—')}</td>
+              <td>
+                <div class="queue-actions">
+                  ${canApprove ? `<button class="table-link-btn" data-edd-approve="${esc(r.id)}" data-edd-label="${esc((r.action||'action') + ' · ' + (r.account_id||''))}">Approve</button>` : ''}
+                  ${canExecute ? `<button class="table-link-btn" data-edd-execute="${esc(r.id)}" data-edd-label="${esc((r.action||'action') + ' · ' + (r.account_id||''))}">Execute</button>` : ''}
+                  ${(!canApprove && !canExecute) ? '<span class="muted-cell">—</span>' : ''}
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+    }
+
+    if (strBody) {
+      if (!strRows.length) {
+        strBody.innerHTML = '<tr><td colspan="5" class="table-empty">No STR filings.</td></tr>';
+      } else {
+        strBody.innerHTML = strRows.map(r => {
+          const status = String(r.status || 'DRAFT').toUpperCase();
+          const pillCls = ['FILED','ACKNOWLEDGED','PROSECUTED'].includes(status) ? 'ok' : status === 'DRAFT' ? 'warn' : status === 'CLOSED_NO_ACTION' ? 'neutral' : 'info';
+          const canSubmit = status === 'DRAFT';
+          const canAck = status === 'FILED';
+          const canOutcome = ['ACKNOWLEDGED','FILED','UNDER_INVESTIGATION'].includes(status);
+          return `
+            <tr>
+              <td class="mono">#${esc(r.id)}</td>
+              <td>
+                <div class="user-name mono">${esc(r.case_id || '—')}</div>
+              </td>
+              <td><span class="status-pill ${pillCls}"><span class="status-dot"></span>${esc(status)}</span></td>
+              <td class="mono muted-cell">${esc(r.regulator_ref || '—')}</td>
+              <td>
+                <div class="queue-actions">
+                  ${canSubmit ? `<button class="table-link-btn" data-str-submit="${esc(r.id)}" data-str-case="${esc(r.case_id||'')}">Submit</button>` : ''}
+                  ${canAck ? `<button class="table-link-btn" data-str-ack="${esc(r.id)}">Acknowledge</button>` : ''}
+                  ${canOutcome ? `<button class="table-link-btn" data-str-outcome="${esc(r.id)}">Outcome</button>` : ''}
+                  ${r.case_id ? `<button class="table-link-btn" data-case-trace="${esc(r.case_id)}">Trace</button>` : ''}
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+    }
+  }
+
+  function planStepsForCase(caseId) {
+    const c = (state.cases || []).find(x => String(x.case_id) === String(caseId));
+    const audits = state.caseAudit || [];
+    const has = (prefix) => audits.some(a => String(a.action || '').toUpperCase().includes(prefix));
+    const filing = (state.strFilings || []).find(f => String(f.case_id) === String(caseId));
+    const filingStatus = String(filing?.status || '').toUpperCase();
+    const caseClosed = String(c?.status || '').toUpperCase() === 'CLOSED';
+    const escalated = has('TRIAGE_ESCALATED') || has('CASE_CREATED') || !!c;
+    const strDrafted = has('STR_DRAFT') || has('STR_EDIT') || !!filing;
+    const strFiled = ['FILED','ACKNOWLEDGED','UNDER_INVESTIGATION','PROSECUTED','CLOSED_NO_ACTION'].includes(filingStatus) || has('STR_FILED');
+    const outcome = ['PROSECUTED','CLOSED_NO_ACTION','UNDER_INVESTIGATION'].includes(filingStatus) || has('STR_OUTCOME');
+    return [
+      { label: 'Alert triaged / escalated', state: escalated ? 'done' : 'pending' },
+      { label: 'Case created & evidence assembled', state: c ? 'done' : 'pending' },
+      { label: 'STR draft prepared (human review required)', state: strDrafted ? (strFiled ? 'done' : 'active') : (c ? 'active' : 'pending') },
+      { label: 'STR submitted to regulator', state: strFiled ? 'done' : (strDrafted ? 'pending' : 'pending') },
+      { label: 'Outcome recorded / case closed', state: (outcome || caseClosed) ? 'done' : (strFiled ? 'active' : 'pending') },
+    ];
+  }
+
+  async function selectCase(caseId, opts = {}) {
+    if (!caseId) return;
+    state.selectedCaseId = caseId;
+    const meta = $('#tool-trace-case');
+    if (meta) meta.textContent = caseId;
+    if (opts.renderOnly) { renderCaseTrace(); return; }
+    try {
+      const audit = await API.caseAudit(caseId);
+      state.caseAudit = Array.isArray(audit) ? audit : [];
+    } catch {
+      state.caseAudit = [];
+    }
+    renderCaseTrace();
+    renderCases(state.cases, $('#case-filter')?.value || '');
+  }
+
+  function renderCaseTrace() {
+    const caseId = state.selectedCaseId;
+    const meta = $('#tool-trace-case');
+    if (meta) meta.textContent = caseId || 'No case selected';
+    const planEl = $('#case-plan-steps');
+    const badge = $('#case-plan-badge');
+    const list = $('#tool-trace-list');
+    if (!caseId) {
+      if (badge) { badge.textContent = 'No case'; badge.className = 'badge-pill'; }
+      if (planEl) planEl.innerHTML = '<li class="plan-step pending"><span class="plan-step-dot"></span><span class="plan-step-text">Select a case to see workflow progress.</span></li>';
+      if (list) list.innerHTML = '<div class="empty-state">Select a case to view its action trace.</div>';
+      return;
+    }
+    const steps = planStepsForCase(caseId);
+    const done = steps.filter(s => s.state === 'done').length;
+    if (badge) {
+      badge.textContent = `${done}/${steps.length} steps`;
+      badge.className = `badge-pill ${done === steps.length ? 'ok' : ''}`.trim();
+    }
+    if (planEl) {
+      planEl.innerHTML = steps.map(s => `
+        <li class="plan-step ${esc(s.state)}">
+          <span class="plan-step-dot"></span>
+          <span class="plan-step-text">${esc(s.label)}</span>
+          <span class="plan-step-state">${esc(s.state)}</span>
+        </li>`).join('');
+    }
+    const items = (state.caseAudit || []).slice(0, 12);
+    if (!list) return;
+    if (!items.length) {
+      list.innerHTML = '<div class="empty-state">No audit actions recorded for this case yet.</div>';
+      return;
+    }
+    list.innerHTML = items.map(a => {
+      const action = String(a.action || 'ACTION');
+      const cls = /DENIED|REJECT|ERROR|FAIL/.test(action) ? 'danger' : /APPROVED|EXECUTED|FILED|ACK|CLOSED|CREATED/.test(action) ? 'ok' : /TRIAGE|STR|EDD|REQUEST/.test(action) ? 'warn' : 'info';
+      const detail = a.detail && typeof a.detail === 'object' ? JSON.stringify(a.detail) : (a.detail || '');
+      return `
+        <div class="trace-item">
+          <div class="trace-icon ${cls}">${cls === 'danger' ? '!' : cls === 'ok' ? '✓' : '•'}</div>
+          <div class="trace-main">
+            <div class="trace-top">
+              <span class="trace-action">${esc(action)}</span>
+              <span class="trace-time">${esc(fmtDate(a.created_at))}</span>
+            </div>
+            <div class="trace-meta">Actor: <span class="mono">${esc(a.actor || 'system')}</span></div>
+            ${detail ? `<details class="trace-details"><summary>Details</summary><pre>${esc(detail.slice(0, 500))}</pre></details>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  async function refreshQueue(opts = {}) {
+    const silent = !!opts.silent;
+    try {
+      const [eddActions, strFilings, funnel, edd] = await Promise.all([API.eddList(), API.strList(), API.funnel(), API.edd()]);
+      state.eddActions = Array.isArray(eddActions) ? eddActions : [];
+      state.strFilings = Array.isArray(strFilings) ? strFilings : [];
+      state.funnel = funnel || state.funnel;
+      state.edd = edd || state.edd;
+      renderFunnel(state.funnel);
+      renderEdd(state.edd);
+      renderActionQueue();
+      if (state.selectedCaseId) {
+        try { state.caseAudit = await API.caseAudit(state.selectedCaseId); } catch { /* keep existing */ }
+      }
+      renderCaseTrace();
+      if (!silent) queueMsg('Queue refreshed.', 'success');
+    } catch (err) {
+      queueMsg(err.message || 'Failed to refresh queue.', 'error');
+    }
+  }
+
+  async function handlePiiScan() {
+    const input = $('#pii-scan-input');
+    const msg = $('#pii-scan-msg');
+    const out = $('#pii-redacted-output');
+    const list = $('#pii-findings-list');
+    const count = $('#pii-findings-count');
+    if (!input) return;
+    const text = input.value.trim();
+    if (msg) { msg.className = 'form-message'; msg.textContent = ''; }
+    if (!text) {
+      if (msg) { msg.classList.add('error'); msg.textContent = 'Enter text to scan.'; }
+      return;
+    }
+    const btn = $('#pii-scan-btn');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await API.piiScan({ text, redact: true });
+      if (out) out.textContent = res.redacted_text || text;
+      const findings = res.findings || [];
+      if (count) count.textContent = String(findings.length);
+      if (list) {
+        list.innerHTML = findings.length
+          ? findings.slice(0, 30).map(f => `<li><strong style="color:var(--text)">${esc(f.entity_type || 'PII')}</strong> <span class="muted">(${Number(f.score || 0).toFixed(2)})</span></li>`).join('')
+          : '<li class="muted">No PII detected.</li>';
+      }
+      if (msg) { msg.classList.add('success'); msg.textContent = findings.length ? `Detected ${findings.length} PII item(s).` : 'No PII detected.'; }
+    } catch (err) {
+      if (msg) { msg.classList.add('error'); msg.textContent = err.message || 'PII scan failed.'; }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
   // ---------- Network / Entity detail ----------
   function renderNetwork(force = false) {
@@ -1438,25 +1824,35 @@
         </div>
 
         <div class="detail-block">
-          <h4>Risk summary</h4>
+          <h4>Reasoning / risk explanation</h4>
           <div class="detail-list">
             <li>${esc(risk.explanation?.summary || 'No explanation available.')}</li>
+            ${(risk.explanation?.primary_reasons || []).slice(0,3).map(r => `<li><strong style="color:var(--text)">Reason:</strong> ${esc(r)}</li>`).join('')}
+            ${(risk.explanation?.contributing_factors || []).slice(0,4).map(f => `<li class="muted">${esc(f.factor || 'factor')}: +${Number(f.contribution || 0).toFixed(2)}${f.detail ? ` · ${esc(f.detail)}` : ''}</li>`).join('')}
             <li class="muted">${esc(risk.explanation?.disclaimer || 'Review priority only; not a legal determination.')}</li>
           </div>
         </div>
 
         <div class="detail-block">
-          <h4>Findings (${findings.length})</h4>
-          ${findings.length ? `<ul class="detail-list">${findings.slice(0, 8).map(f => `
+          <h4>Findings / tool evidence (${findings.length})</h4>
+          ${findings.length ? `<ul class="detail-list">${findings.slice(0, 8).map(f => {
+            const ev = f.evidence || {};
+            const evKeys = ['amount','currency','threshold','source_account','destination_account','transaction_time','reason'];
+            const evLine = evKeys.filter(k => ev[k] !== undefined && ev[k] !== null && ev[k] !== '').slice(0,4)
+              .map(k => `${k}: ${typeof ev[k] === 'object' ? JSON.stringify(ev[k]) : ev[k]}`).join(' · ');
+            return `
             <li>
               <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
-                <div>
+                <div style="min-width:0">
                   <strong style="color:var(--text)">${esc(f.rule_id || 'Rule')}</strong>
-                  <div class="muted" style="margin-top:4px">Status: ${esc(f.status || '—')} · Triage: ${esc(f.triage_status || 'NEW')}</div>
+                  <span class="muted"> · ${esc(f.severity || '—')}</span>
+                  <div class="muted" style="margin-top:4px">Status: ${esc(f.status || '—')} · Triage: ${esc(f.triage_status || 'NEW')}${f.transaction_id ? ` · Txn ${esc(f.transaction_id)}` : ''}</div>
+                  ${f.reason ? `<div style="margin-top:6px;color:var(--text-soft)">${esc(String(f.reason).slice(0,180))}</div>` : ''}
+                  ${evLine ? `<div class="mono muted" style="margin-top:6px;font-size:11px;white-space:normal">${esc(evLine)}</div>` : ''}
                 </div>
-                ${f.id ? `<button class="table-link-btn" data-triage-id="${esc(f.id)}" data-triage-entity="${esc(d.entity_id || entityId)}">Escalate</button>` : ''}
+                ${f.id ? `<button class="table-link-btn" data-triage-id="${esc(f.id)}" data-triage-entity="${esc(d.entity_id || entityId)}">Triage</button>` : ''}
               </div>
-            </li>`).join('')}</ul>` : '<div class="empty-state">No findings for this entity.</div>'}
+            </li>`;}).join('')}</ul>` : '<div class="empty-state">No findings for this entity.</div>'}
         </div>
 
         <div class="detail-block">
@@ -1473,8 +1869,6 @@
           ${d.case_id ? `<button class="btn secondary" id="open-str-btn" data-case-id="${esc(d.case_id)}">Open STR draft</button>` : ''}
           <button class="btn secondary" id="copy-entity-id" data-copy="${esc(d.entity_id || entityId)}">Copy entity ID</button>
         </div>
-
-        <div id="str-panel" class="detail-block"></div>
       `;
     } catch (err) {
       content.innerHTML = `<div class="empty-state">Unable to load entity details. ${esc(err.message || '')}</div>`;
@@ -1487,23 +1881,38 @@
 
   async function openSTR(caseId) {
     if (!caseId) return;
-    const panel = $('#str-panel');
-    if (!panel) return;
-    panel.innerHTML = '<div class="empty-state">Loading STR draft…</div>';
+    const panel = $('#slideover');
+    const content = $('#slide-content');
+    const title = $('#slide-title');
+    title.textContent = `STR draft · ${caseId}`;
+    content.innerHTML = '<div class="empty-state">Loading STR draft…</div>';
+    panel.setAttribute('aria-hidden', 'false');
     try {
       const report = await API.strDraft(caseId);
-      panel.innerHTML = `
-        <h4>STR draft · ${esc(caseId)}</h4>
-        <div class="detail-list">
-          <li><strong style="color:var(--text)">Status:</strong> ${esc(report.status || report.filing_status || 'Draft')}</li>
-          <li><strong style="color:var(--text)">Subject:</strong> ${esc(report.subject_name || report.entity_id || '—')}</li>
-          <li><strong style="color:var(--text)">Narrative:</strong><div style="margin-top:6px;white-space:pre-wrap">${esc((report.narrative || report.summary || 'No narrative available.').toString().slice(0, 1200))}</div></li>
-        </div>`;
-      setRoute('reports');
-      closeSlide();
-      showToast({ kind: 'info', title: 'STR draft opened', message: `Loaded draft context for ${caseId}.` });
+      const status = report.status || report.filing_status || 'Draft';
+      const subject = report.subject_name || report.entity_id || '—';
+      const narrative = (report.narrative || report.summary || 'No narrative available.').toString();
+      const indicators = Array.isArray(report.indicators) ? report.indicators : [];
+      content.innerHTML = `
+        <div class="detail-grid">
+          <div class="detail-card"><div class="detail-label">Case ID</div><div class="detail-value mono">${esc(caseId)}</div></div>
+          <div class="detail-card"><div class="detail-label">Status</div><div class="detail-value">${esc(status)}</div></div>
+          <div class="detail-card"><div class="detail-label">Subject</div><div class="detail-value">${esc(subject)}</div></div>
+          <div class="detail-card"><div class="detail-label">Generated</div><div class="detail-value">${esc(fmtDate(report.generated_at || report.created_at || report.updated_at))}</div></div>
+        </div>
+        <div class="detail-block">
+          <h4>Narrative (draft)</h4>
+          <div class="detail-list"><li style="white-space:pre-wrap">${esc(narrative.slice(0, 4000))}</li></div>
+          <div class="muted" style="margin-top:10px;font-size:12px">Human review required before filing. This draft is evidence-linked, not a legal determination.</div>
+        </div>
+        ${indicators.length ? `
+        <div class="detail-block">
+          <h4>Indicators / evidence references</h4>
+          <ul class="detail-list">${indicators.slice(0, 12).map(i => `<li>${esc(typeof i === 'string' ? i : (i?.description || JSON.stringify(i)))}</li>`).join('')}</ul>
+        </div>` : ''}
+      `;
     } catch (err) {
-      panel.innerHTML = `<div class="empty-state">No STR draft available. ${esc(err.message || '')}</div>`;
+      content.innerHTML = `<div class="empty-state">No STR draft available. ${esc(err.message || '')}</div>`;
     }
   }
   // ---------- Notifications ----------
@@ -1579,14 +1988,19 @@
   // ---------- Live updates (SSE + polling) ----------
   function startLiveUpdates() {
     stopLiveUpdates();
-    connectSSE();
-    if (state.prefs.liveRefresh !== false) {
-      state.refreshTimer = setInterval(() => {
-        if (document.visibilityState === 'hidden') return;
-        if (!store.getToken()) return;
-        loadAll({ silent: true }).catch(() => {});
-      }, 30000);
+    if (state.prefs.liveRefresh === false) {
+      setFeedStatus('offline');
+      const sub = $('#sidebar-live-sub');
+      if (sub) sub.textContent = 'Live refresh paused';
+      return;
     }
+    setFeedStatus('connecting');
+    connectSSE();
+    state.refreshTimer = setInterval(() => {
+      if (document.visibilityState === 'hidden') return;
+      if (!store.getToken()) return;
+      loadAll({ silent: true }).catch(() => {});
+    }, 30000);
   }
 
   function stopLiveUpdates() {
@@ -1650,8 +2064,19 @@
 
   function setFeedStatus(status) {
     const el = $('#feed-status');
-    if (!el) return;
-    el.textContent = status;
+    if (el) el.textContent = status;
+
+    const dot = $('#sidebar-live-dot');
+    const sub = $('#sidebar-live-sub');
+    const map = {
+      live: { dot: 'ok', text: 'Live feed connected' },
+      connecting: { dot: 'warn', text: 'Connecting to live feed…' },
+      reconnecting: { dot: 'warn', text: 'Reconnecting…' },
+      offline: { dot: 'danger', text: 'Live feed offline' },
+    };
+    const m = map[status] || { dot: 'warn', text: status || 'Unknown' };
+    if (dot) dot.className = `dot ${m.dot} ${m.dot === 'ok' ? 'pulse' : ''}`;
+    if (sub) sub.textContent = m.text;
   }
   // ---------- Settings / Profile ----------
   function setSettingsTab(tab) {
@@ -1731,6 +2156,217 @@
     }
   }
 
+
+  // ---------- Assistant / RAG / Agents / Audit ----------
+  function setMsg(id, text, kind='') {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = `form-message ${kind}`.trim();
+    el.textContent = text || '';
+  }
+
+  function renderAssistantMessage(role, title, body, meta='') {
+    const wrap = document.getElementById('assistant-messages');
+    if (!wrap) return;
+    const empty = wrap.querySelector('.assistant-empty');
+    if (empty) empty.remove();
+    const item = document.createElement('div');
+    item.className = `assistant-msg ${role}`;
+    item.innerHTML = `
+      <div class="assistant-msg-head">
+        <strong>${esc(title)}</strong>
+        <span class="muted">${esc(meta)}</span>
+      </div>
+      <div class="assistant-msg-body">${esc(body).replace(/\n/g,'<br>')}</div>`;
+    wrap.appendChild(item);
+    wrap.scrollTop = wrap.scrollHeight;
+  }
+
+  async function loadAssistantContext() {
+    try {
+      const ctx = await API.assistantContext();
+      const snap = ctx.snapshot || {};
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v ?? '—'); };
+      set('assistant-llm-status', ctx.llm_enabled ? 'Enabled' : 'Disabled');
+      set('assistant-rag-status', ctx.rag_enabled ? 'Enabled' : 'Disabled');
+      set('assistant-snap-alerts', snap.alerts_open ?? '—');
+      set('assistant-snap-high', snap.high_risk_entities ?? '—');
+      set('assistant-snap-cases', snap.cases_open ?? '—');
+      const meta = document.getElementById('assistant-context-meta');
+      if (meta) meta.textContent = `Live snapshot: ${snap.transactions_total ?? 0} txns, ${snap.alerts_open ?? 0} open alerts, ${snap.cases_open ?? 0} open cases. ${ctx.disclaimer || ''}`;
+    } catch (err) {
+      const meta = document.getElementById('assistant-context-meta');
+      if (meta) meta.textContent = `Assistant context unavailable: ${err.message || err}`;
+    }
+  }
+
+  async function handleAssistantAsk(e) {
+    e.preventDefault();
+    const q = (document.getElementById('assistant-question')?.value || '').trim();
+    const caseId = (document.getElementById('assistant-case-id')?.value || '').trim() || null;
+    const entityId = (document.getElementById('assistant-entity-id')?.value || '').trim() || null;
+    const useRag = !!document.getElementById('assistant-use-rag')?.checked;
+    const useAgents = !!document.getElementById('assistant-use-agents')?.checked;
+    if (q.length < 3) { setMsg('assistant-msg', 'Enter a question (at least 3 characters).', 'error'); return; }
+    const btn = document.getElementById('assistant-send-btn');
+    if (btn) btn.disabled = true;
+    setMsg('assistant-msg', 'Running grounded analysis…');
+    renderAssistantMessage('user', 'You', q, new Date().toLocaleTimeString());
+    try {
+      const res = await API.assistantAsk({ question: q, case_id: caseId, entity_id: entityId, use_rag: useRag, use_agents: useAgents });
+      const meta = [res.agent_plan?.length ? `Plan: ${res.agent_plan.join(' → ')}` : null, res.sources?.length ? `Sources: ${res.sources.map(s=>s.type).join(', ')}` : null].filter(Boolean).join(' · ');
+      renderAssistantMessage('assistant', 'AML Assistant', res.answer || 'No answer returned.', meta || 'Grounded response');
+      if (res.warnings?.length) renderAssistantMessage('assistant warn', 'Warnings', res.warnings.join('\n'), 'Review');
+      renderAssistantMessage('assistant note', 'Disclaimer', res.disclaimer || 'Review-support output only.', 'Governance');
+      setMsg('assistant-msg', 'Response ready.', 'success');
+      const qEl = document.getElementById('assistant-question'); if (qEl) qEl.value = '';
+    } catch (err) {
+      setMsg('assistant-msg', err.message || 'Assistant request failed.', 'error');
+      renderAssistantMessage('assistant warn', 'Assistant error', err.message || 'Request failed.', 'Error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function loadRagStatus() {
+    try {
+      const st = await API.ragStatus();
+      const el = document.getElementById('rag-status-meta');
+      if (el) el.textContent = st ? `RAG status: ${st.status || 'ok'} · chunks: ${st.indexed_chunks ?? st.chunks ?? 'n/a'}` : 'RAG status: unavailable';
+      const sr = document.getElementById('status-rag'); if (sr) sr.textContent = st ? (st.status || 'ok') : 'unavailable';
+    } catch (err) {
+      const el = document.getElementById('rag-status-meta'); if (el) el.textContent = `RAG status: ${err.message || 'unavailable'}`;
+    }
+  }
+
+  async function handleRagQuery() {
+    const caseId = (document.getElementById('rag-case-id')?.value || '').trim();
+    const question = (document.getElementById('rag-question')?.value || '').trim();
+    if (!caseId || !question) { setMsg('rag-msg', 'Case ID and question are required.', 'error'); return; }
+    setMsg('rag-msg', 'Searching indexed evidence…');
+    try {
+      const res = await API.ragQuery({ case_id: caseId, question, k: 5, use_llm: false });
+      document.getElementById('rag-answer').textContent = res.answer || 'No answer.';
+      const cits = res.citations || res.retrieved || [];
+      const wrap = document.getElementById('rag-citations');
+      if (!cits.length) { wrap.innerHTML = '<div class="table-empty">No citations returned.</div>'; }
+      else {
+        wrap.innerHTML = `<table class="data-table"><thead><tr><th>Source</th><th>Chunk</th><th>Score</th><th>Excerpt</th></tr></thead><tbody>${cits.map(c => `<tr><td>${esc(c.source_name || c.source || '—')}</td><td>${esc(c.chunk_index ?? '—')}</td><td>${esc((c.score ?? 0).toFixed ? c.score.toFixed(3) : c.score)}</td><td>${esc((c.excerpt || c.content || '').slice(0,180))}</td></tr>`).join('')}</tbody></table>`;
+      }
+      setMsg('rag-msg', `Retrieved ${cits.length} citation(s).`, 'success');
+    } catch (err) {
+      setMsg('rag-msg', err.message || 'RAG query failed.', 'error');
+    }
+  }
+
+  async function handleRagIngest(e) {
+    e.preventDefault();
+    const caseId = (document.getElementById('rag-ingest-case')?.value || '').trim();
+    const source = (document.getElementById('rag-ingest-source')?.value || '').trim();
+    const text = (document.getElementById('rag-ingest-text')?.value || '').trim();
+    if (!caseId || !source || !text) { setMsg('rag-ingest-msg', 'Case ID, source name, and text are required.', 'error'); return; }
+    setMsg('rag-ingest-msg', 'Ingesting text…');
+    try {
+      const res = await API.ragIngestText({ case_id: caseId, source_name: source, text });
+      setMsg('rag-ingest-msg', `Ingested ${res.chunks_indexed ?? res.indexed ?? 0} chunk(s) for ${caseId}.`, 'success');
+      document.getElementById('rag-ingest-text').value = '';
+      loadRagStatus().catch(()=>{});
+    } catch (err) {
+      setMsg('rag-ingest-msg', err.message || 'Ingest failed.', 'error');
+    }
+  }
+
+  async function loadIntelligence() {
+    const tbody = document.getElementById('intel-table-body');
+    if (!tbody) return;
+    try {
+      const rows = await API.intelligence();
+      if (!rows.length) { tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No intelligence entries found.</td></tr>'; return; }
+      tbody.innerHTML = rows.slice(0, 100).map(r => `<tr><td>${esc(r.entity_id)}</td><td>${esc(r.category)}</td><td>${esc(r.severity)}</td><td>${esc(r.title)}</td><td>${esc(r.source)}</td><td>${esc(fmtDate(r.received_at))}</td></tr>`).join('');
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="6" class="table-empty">Could not load intelligence entries: ${esc(err.message || err)}</td></tr>`;
+    }
+  }
+
+  async function loadAgents() {
+    const sel = document.getElementById('agent-select');
+    try {
+      const agents = await API.agents();
+      if (sel) sel.innerHTML = agents.length ? agents.map(a => `<option value="${esc(a.name || a)}">${esc(a.name || a)}${a.description ? ' — ' + esc(a.description).slice(0,60) : ''}</option>`).join('') : '<option value="">No agents available</option>';
+    } catch (err) {
+      if (sel) sel.innerHTML = `<option value="">Unavailable: ${esc(err.message||err)}</option>`;
+    }
+  }
+
+  async function handleAgentRun() {
+    const name = (document.getElementById('agent-select')?.value || '').trim();
+    const goal = (document.getElementById('agent-goal')?.value || '').trim();
+    const caseId = (document.getElementById('agent-case-id')?.value || '').trim() || null;
+    const entityId = (document.getElementById('agent-entity-id')?.value || '').trim() || null;
+    if (!name || !goal) { setMsg('agent-msg', 'Select an agent and enter a goal.', 'error'); return; }
+    setMsg('agent-msg', `Running ${name}…`);
+    try {
+      const res = await API.runAgent(name, { goal, case_id: caseId, entity_id: entityId, question: goal, context: {} });
+      document.getElementById('agent-result').textContent = JSON.stringify(res, null, 2);
+      setMsg('agent-msg', `Agent ${name} completed.`, 'success');
+    } catch (err) {
+      setMsg('agent-msg', err.message || 'Agent run failed.', 'error');
+      document.getElementById('agent-result').textContent = err.message || String(err);
+    }
+  }
+
+  async function loadRules() {
+    const tbody = document.getElementById('rules-table-body');
+    if (!tbody) return;
+    try {
+      const res = await API.rules();
+      const rules = res.rules || res || {};
+      const entries = Object.entries(rules);
+      if (!entries.length) { tbody.innerHTML = '<tr><td colspan="5" class="table-empty">No rules found.</td></tr>'; return; }
+      tbody.innerHTML = entries.map(([id, r]) => {
+        const enabled = r && typeof r === 'object' ? r.enabled !== false : true;
+        const desc = r?.description || '';
+        const typ = r?.typology || '';
+        return `<tr><td><strong>${esc(id)}</strong></td><td>${enabled ? '<span class="status-pill ok"><span class="status-dot"></span>Enabled</span>' : '<span class="status-pill warn"><span class="status-dot"></span>Disabled</span>'}</td><td>${esc(desc)}</td><td>${esc(typ)}</td><td><button class="btn secondary btn-sm" data-rule-toggle="${esc(id)}" data-rule-enabled="${enabled ? '1':'0'}">${enabled ? 'Disable' : 'Enable'}</button></td></tr>`;
+      }).join('');
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="5" class="table-empty">Could not load rules: ${esc(err.message||err)}</td></tr>`;
+    }
+  }
+
+  async function handleRuleToggle(ruleId, currentlyEnabled) {
+    if (!ruleId) return;
+    const next = !currentlyEnabled;
+    const ok = window.confirm(`${next ? 'Enable' : 'Disable'} ${ruleId}? This affects detection behavior for future pipeline runs.`);
+    if (!ok) return;
+    try {
+      await API.rulePatch(ruleId, { enabled: next });
+      setMsg('rules-msg', `${ruleId} ${next ? 'enabled' : 'disabled'}.`, 'success');
+      await loadRules();
+    } catch (err) {
+      setMsg('rules-msg', err.message || 'Rule update failed (admin/compliance role required).', 'error');
+    }
+  }
+
+  async function loadAudit() {
+    const tbody = document.getElementById('audit-table-body');
+    if (!tbody) return;
+    try {
+      const rows = await API.audit(100);
+      if (!rows.length) { tbody.innerHTML = '<tr><td colspan="5" class="table-empty">No audit records found.</td></tr>'; return; }
+      tbody.innerHTML = rows.slice(0,100).map(r => `<tr><td>${esc(fmtDate(r.created_at))}</td><td>${esc(r.actor||'—')}</td><td>${esc(r.action||'—')}</td><td>${esc(r.case_id||'—')}</td><td><code style="white-space:pre-wrap">${esc(JSON.stringify(r.detail||{}).slice(0,180))}</code></td></tr>`).join('');
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="5" class="table-empty">Could not load audit log: ${esc(err.message||err)}</td></tr>`;
+    }
+  }
+
+  async function loadSystemStatus() {
+    const set = (id,v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    try { const h = await API.health(); set('status-health', h?.status || (h ? 'ok' : 'unavailable')); } catch(e){ set('status-health','unavailable'); }
+    try { const m = await API.mcpStatus(); set('status-mcp', m?.server_name ? `available (${m.tool_count ?? '?'} tools)` : 'unavailable'); } catch(e){ set('status-mcp','unavailable'); }
+    try { const g = await API.graphStatus(); set('status-graph', g ? (g.validation_issues?.length ? 'issues' : 'ready') : 'unavailable'); } catch(e){ set('status-graph','unavailable'); }
+    loadRagStatus().catch(()=>{});
+  }
   async function loadUsers() {
     try {
       const users = await API.users();
@@ -1771,8 +2407,11 @@
   const commands = [
     { label: 'Go to Dashboard', hint: 'Page', run: () => setRoute('dashboard') },
     { label: 'Go to Analytics', hint: 'Page', run: () => setRoute('analytics') },
-    { label: 'Go to Users', hint: 'Page', run: () => setRoute('users') },
-    { label: 'Go to Reports', hint: 'Page', run: () => setRoute('reports') },
+    { label: 'Go to AI Assistant', hint: 'Page', run: () => setRoute('assistant') },
+    { label: 'Go to Cases & Reports', hint: 'Page', run: () => setRoute('reports') },
+    { label: 'Go to Evidence & RAG', hint: 'Page', run: () => setRoute('evidence') },
+    { label: 'Go to Agents & Rules', hint: 'Page', run: () => setRoute('agents') },
+    { label: 'Go to Users & Audit', hint: 'Page', run: () => setRoute('users') },
     { label: 'Go to Settings', hint: 'Page', run: () => setRoute('settings') },
     { label: 'Open Profile Settings', hint: 'Settings', run: () => setRoute('settings', { settingsTab: 'profile' }) },
     { label: 'Open Security Settings', hint: 'Settings', run: () => setRoute('settings', { settingsTab: 'security' }) },
@@ -1833,6 +2472,26 @@
     // Login
     $('#login-form').addEventListener('submit', handleLoginSubmit);
     $('#login-bootstrap').addEventListener('click', handleBootstrap);
+
+    // Assistant / RAG / Agents / Audit
+    const assistantForm = document.getElementById('assistant-form');
+    if (assistantForm) assistantForm.addEventListener('submit', handleAssistantAsk);
+    const assistantClear = document.getElementById('assistant-clear-btn');
+    if (assistantClear) assistantClear.addEventListener('click', () => { const mm = document.getElementById('assistant-messages'); if (mm) mm.innerHTML = '<div class="assistant-empty"><strong>Conversation cleared</strong><p class="muted">Ask a new question. Previous answers are not stored as case records.</p></div>'; setMsg('assistant-msg',''); });
+    const ragBtn = document.getElementById('rag-query-btn');
+    if (ragBtn) ragBtn.addEventListener('click', handleRagQuery);
+    const ragIngest = document.getElementById('rag-ingest-form');
+    if (ragIngest) ragIngest.addEventListener('submit', handleRagIngest);
+    const intelRefresh = document.getElementById('intel-refresh-btn');
+    if (intelRefresh) intelRefresh.addEventListener('click', () => loadIntelligence());
+    const agentRunBtn = document.getElementById('agent-run-btn');
+    if (agentRunBtn) agentRunBtn.addEventListener('click', handleAgentRun);
+    const agentsRefresh = document.getElementById('agents-refresh-btn');
+    if (agentsRefresh) agentsRefresh.addEventListener('click', () => { loadAgents(); loadSystemStatus(); });
+    const rulesRefresh = document.getElementById('rules-refresh-btn');
+    if (rulesRefresh) rulesRefresh.addEventListener('click', () => loadRules());
+    const auditRefresh = document.getElementById('audit-refresh-btn');
+    if (auditRefresh) auditRefresh.addEventListener('click', () => loadAudit());
     $('#toggle-password').addEventListener('click', () => {
       const input = $('#login-pass');
       const btn = $('#toggle-password');
@@ -1855,6 +2514,17 @@
     $$('.nav-item[data-route]').forEach(btn => {
       btn.addEventListener('click', () => setRoute(btn.dataset.route));
     });
+    const sidebarUser = document.querySelector('.sidebar-user');
+    if (sidebarUser) {
+      sidebarUser.style.cursor = 'pointer';
+      sidebarUser.title = 'Open profile settings';
+      sidebarUser.addEventListener('click', () => setRoute('settings', { settingsTab: 'profile' }));
+      sidebarUser.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRoute('settings', { settingsTab: 'profile' }); }
+      });
+      sidebarUser.setAttribute('role', 'button');
+      sidebarUser.setAttribute('tabindex', '0');
+    }
     $('#sidebar-logout').addEventListener('click', () => logout());
 
     // Topbar
@@ -1898,6 +2568,13 @@
     // Open alerts panel button
     $('#open-alerts-panel').addEventListener('click', () => setRoute('reports'));
 
+    // Action queue
+    $$('#queue-segmented [data-queue-tab]').forEach(btn => {
+      btn.addEventListener('click', () => setQueueTab(btn.dataset.queueTab));
+    });
+    const qrb = $('#queue-refresh-btn');
+    if (qrb) qrb.addEventListener('click', () => refreshQueue());
+
     // Slide-over
     $('#slide-close').addEventListener('click', closeSlide);
     $('#slideover').addEventListener('click', (e) => { if (e.target === $('#slideover')) closeSlide(); });
@@ -1929,6 +2606,27 @@
     });
     $('#profile-form').addEventListener('submit', handleProfileSave);
     $('#password-form').addEventListener('submit', handlePasswordChange);
+
+    // PII tool
+    const piiScanBtn = $('#pii-scan-btn');
+    if (piiScanBtn) piiScanBtn.addEventListener('click', handlePiiScan);
+    const piiClearBtn = $('#pii-clear-btn');
+    if (piiClearBtn) piiClearBtn.addEventListener('click', () => {
+      const input = $('#pii-scan-input'); if (input) input.value = '';
+      const out = $('#pii-redacted-output'); if (out) out.textContent = 'Redacted text will appear here.';
+      const list = $('#pii-findings-list'); if (list) list.innerHTML = '<li class="muted">No scan run yet.</li>';
+      const count = $('#pii-findings-count'); if (count) count.textContent = '0';
+      const msg = $('#pii-scan-msg'); if (msg) { msg.className = 'form-message'; msg.textContent = ''; }
+    });
+    const piiCopyBtn = $('#pii-copy-btn');
+    if (piiCopyBtn) piiCopyBtn.addEventListener('click', () => {
+      const out = $('#pii-redacted-output');
+      const text = out ? out.textContent : '';
+      if (!text) return;
+      navigator.clipboard?.writeText(text).then(() => {
+        showToast({ kind: 'success', title: 'Copied', message: 'Redacted text copied to clipboard.' });
+      }).catch(() => {});
+    });
 
     // Theme segmented
     $$('#theme-segmented .segmented-btn').forEach(btn => {
@@ -1968,7 +2666,7 @@
       });
     });
 
-    // Delegated clicks (entity rows, triage, STR, copy)
+    // Delegated clicks (entity rows, triage, STR, EDD approvals, copy)
     document.addEventListener('click', (e) => {
       const triageBtn = e.target.closest('[data-triage-id]');
       if (triageBtn) {
@@ -1979,10 +2677,65 @@
         return;
       }
 
+      const eddApprove = e.target.closest('[data-edd-approve]');
+      if (eddApprove) {
+        e.preventDefault();
+        handleEddApprove(eddApprove.dataset.eddApprove, eddApprove.dataset.eddLabel || '');
+        return;
+      }
+      const eddExecute = e.target.closest('[data-edd-execute]');
+      if (eddExecute) {
+        e.preventDefault();
+        handleEddExecute(eddExecute.dataset.eddExecute, eddExecute.dataset.eddLabel || '');
+        return;
+      }
+      const strSubmit = e.target.closest('[data-str-submit]');
+      if (strSubmit) {
+        e.preventDefault();
+        handleStrSubmit(strSubmit.dataset.strSubmit, strSubmit.dataset.strCase || '');
+        return;
+      }
+      const strAck = e.target.closest('[data-str-ack]');
+      if (strAck) {
+        e.preventDefault();
+        handleStrAcknowledge(strAck.dataset.strAck);
+        return;
+      }
+      const strOutcome = e.target.closest('[data-str-outcome]');
+      if (strOutcome) {
+        e.preventDefault();
+        handleStrOutcome(strOutcome.dataset.strOutcome);
+        return;
+      }
+      const caseTrace = e.target.closest('[data-case-trace]');
+      if (caseTrace) {
+        e.preventDefault();
+        selectCase(caseTrace.dataset.caseTrace);
+        return;
+      }
+
+      const ruleToggle = e.target.closest('[data-rule-toggle]');
+      if (ruleToggle) {
+        e.preventDefault();
+        handleRuleToggle(ruleToggle.dataset.ruleToggle, ruleToggle.dataset.ruleEnabled === '1');
+        return;
+      }
+
       const strBtn = e.target.closest('[data-case-str]');
       if (strBtn) {
         e.preventDefault();
-        openSTR(strBtn.dataset.caseStr);
+        const caseId = strBtn.dataset.caseStr;
+        selectCase(caseId);
+        openSTR(caseId);
+        return;
+      }
+
+      const openStrBtn = e.target.closest('#open-str-btn[data-case-id]');
+      if (openStrBtn) {
+        e.preventDefault();
+        const caseId = openStrBtn.dataset.caseId;
+        selectCase(caseId);
+        openSTR(caseId);
         return;
       }
 
@@ -1990,13 +2743,13 @@
       if (copyBtn) {
         e.preventDefault();
         navigator.clipboard?.writeText(copyBtn.dataset.copy || '').then(() => {
-          showToast({ kind: 'success', title: 'Copied', message: 'Entity ID copied to clipboard.' });
+          showToast({ kind: 'success', title: 'Copied', message: 'Copied to clipboard.' });
         }).catch(() => {});
         return;
       }
 
       const entityEl = e.target.closest('[data-entity]');
-      if (entityEl && !e.target.closest('[data-case-str]')) {
+      if (entityEl && !e.target.closest('[data-case-str]') && !e.target.closest('[data-triage-id]')) {
         const entityId = entityEl.dataset.entity;
         if (entityId) {
           e.preventDefault();
@@ -2051,14 +2804,91 @@
       showToast({ kind: 'error', title: 'Invalid action', message: 'Use ACKNOWLEDGED, DISMISSED, or ESCALATED.' });
       return;
     }
-    const reason = window.prompt('Reason (optional)', '') || '';
+    const reason = window.prompt('Reason / evidence note (optional):', '') || '';
     try {
       const res = await API.triage(findingId, { status, reason });
       showToast({ kind: 'success', title: 'Finding updated', message: `${status} recorded.${res.case_id ? ` Case: ${res.case_id}` : ''}` });
       await loadAll({ silent: true });
+      if (res.case_id) await selectCase(res.case_id);
       if (entityId) openEntity(entityId);
     } catch (err) {
       showToast({ kind: 'error', title: 'Triage failed', message: err.message || 'Unable to update finding.' });
+    }
+  }
+
+  async function handleEddApprove(id, label) {
+    if (!id) return;
+    const ok = window.confirm(`Approve EDD action ${label || '#' + id}?\n\nHuman approval gate: this approves the request but DOES NOT execute it.\nExecution is a separate explicit action and is audited.`);
+    if (!ok) return;
+    queueMsg('Submitting approval…');
+    try {
+      await API.eddApprove(id);
+      showToast({ kind: 'success', title: 'EDD approved', message: `Action #${id} approved. Execution still requires an explicit step.` });
+      queueMsg(`EDD #${id} approved (not executed).`, 'success');
+      await refreshQueue({ silent: true });
+    } catch (err) {
+      queueMsg(err.message || 'Approval failed.', 'error');
+      showToast({ kind: 'error', title: 'Approval failed', message: err.message || 'Could not approve action.' });
+    }
+  }
+
+  async function handleEddExecute(id, label) {
+    if (!id) return;
+    const ok = window.confirm(`Execute EDD action ${label || '#' + id}?\n\nThis applies the enforcement action (e.g., BLOCK/RESTRICT) and writes an audit record. Proceed only with proper authority.`);
+    if (!ok) return;
+    queueMsg('Executing approved action…');
+    try {
+      await API.eddExecute(id);
+      showToast({ kind: 'warn', title: 'EDD executed', message: `Action #${id} executed and audited.` });
+      queueMsg(`EDD #${id} executed.`, 'success');
+      await refreshQueue({ silent: true });
+    } catch (err) {
+      queueMsg(err.message || 'Execution failed.', 'error');
+      showToast({ kind: 'error', title: 'Execution failed', message: err.message || 'Could not execute action.' });
+    }
+  }
+
+  async function handleStrSubmit(id, caseId) {
+    if (!id) return;
+    const ref = window.prompt('Regulator reference (required to mark as FILED):', `REG-${new Date().toISOString().slice(0,10).replace(/-/g,'')}-${id}`);
+    if (!ref) return;
+    try {
+      await API.strSubmit(id, { regulator_ref: ref.trim() });
+      showToast({ kind: 'success', title: 'STR submitted', message: `Filing #${id} marked FILED (${ref.trim()}).` });
+      if (caseId) await selectCase(caseId);
+      await refreshQueue({ silent: true });
+    } catch (err) {
+      showToast({ kind: 'error', title: 'Submit failed', message: err.message || 'Could not submit filing.' });
+    }
+  }
+
+  async function handleStrAcknowledge(id) {
+    if (!id) return;
+    try {
+      await API.strAcknowledge(id);
+      showToast({ kind: 'success', title: 'STR acknowledged', message: `Filing #${id} marked ACKNOWLEDGED.` });
+      await refreshQueue({ silent: true });
+    } catch (err) {
+      showToast({ kind: 'error', title: 'Acknowledge failed', message: err.message || 'Could not acknowledge filing.' });
+    }
+  }
+
+  async function handleStrOutcome(id) {
+    if (!id) return;
+    const outcome = window.prompt('Outcome (PROSECUTED, CLOSED_NO_ACTION, UNDER_INVESTIGATION):', 'UNDER_INVESTIGATION');
+    if (!outcome) return;
+    const normalized = outcome.trim().toUpperCase();
+    if (!['PROSECUTED','CLOSED_NO_ACTION','UNDER_INVESTIGATION'].includes(normalized)) {
+      showToast({ kind: 'error', title: 'Invalid outcome', message: 'Use PROSECUTED, CLOSED_NO_ACTION, or UNDER_INVESTIGATION.' });
+      return;
+    }
+    const notes = window.prompt('Outcome notes (optional):', '') || '';
+    try {
+      await API.strOutcome(id, { outcome: normalized, notes });
+      showToast({ kind: 'success', title: 'Outcome recorded', message: `Filing #${id} marked ${normalized}.` });
+      await refreshQueue({ silent: true });
+    } catch (err) {
+      showToast({ kind: 'error', title: 'Outcome failed', message: err.message || 'Could not record outcome.' });
     }
   }
 
