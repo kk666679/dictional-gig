@@ -8,9 +8,18 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv(override=False)
+except Exception:
+    pass
+
 from aml_engine.database.models import Base
 from aml_engine.security import models as _security_models  # noqa: F401
 from aml_engine.database import models_advanced as _advanced_models  # noqa: F401
+from aml_engine.database import models_agent as _agent_models  # noqa: F401
+from aml_engine.database import models_evaluation as _evaluation_models  # noqa: F401
+from aml_engine.database import vector_models as _vector_models  # noqa: F401
 
 config = context.config
 
@@ -32,6 +41,7 @@ def run_migrations_offline() -> None:
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
         compare_type=True,
+        render_as_batch=url.startswith("sqlite"),
     )
 
     with context.begin_transaction():
@@ -47,7 +57,12 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)
+        context.configure(
+            connection=connection,
+            target_metadata=target_metadata,
+            compare_type=True,
+            render_as_batch=connection.dialect.name == "sqlite",
+        )
 
         with context.begin_transaction():
             context.run_migrations()

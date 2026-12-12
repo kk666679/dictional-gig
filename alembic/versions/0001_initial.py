@@ -21,9 +21,39 @@ def _is_postgres() -> bool:
     return bind.dialect.name == "postgresql"
 
 
+def _pg_extension_available(conn, name: str) -> bool:
+    row = conn.execute(
+        sa.text("SELECT 1 FROM pg_available_extensions WHERE name = :name"),
+        {"name": name},
+    ).fetchone()
+    return row is not None
+
+
+def _pg_extension_installed(conn, name: str) -> bool:
+    row = conn.execute(
+        sa.text("SELECT 1 FROM pg_extension WHERE extname = :name"),
+        {"name": name},
+    ).fetchone()
+    return row is not None
+
+
+def _ensure_pg_extension(conn, name: str) -> bool:
+    if _pg_extension_installed(conn, name):
+        return True
+    if not _pg_extension_available(conn, name):
+        return False
+    try:
+        conn.execute(sa.text(f'CREATE EXTENSION IF NOT EXISTS "{name}"'))
+        return _pg_extension_installed(conn, name)
+    except Exception:
+        return False
+
+
 def upgrade() -> None:
+    vector_ok = False
     if _is_postgres():
-        op.execute("CREATE EXTENSION IF NOT EXISTS vector")
+        bind = op.get_bind()
+        vector_ok = _ensure_pg_extension(bind, "vector")
 
     op.create_table(
         "companies",
@@ -113,7 +143,7 @@ def upgrade() -> None:
         sa.Column("roles", sa.String(length=255), nullable=False, server_default="analyst"),
     )
 
-    if _is_postgres():
+    if _is_postgres() and vector_ok:
         op.execute(
             """
             CREATE TABLE evidence_embeddings (

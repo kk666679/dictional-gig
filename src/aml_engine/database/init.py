@@ -5,6 +5,7 @@ from aml_engine.database.models import Base
 from aml_engine.security import models as _security_models  # noqa: F401 ensure table registration
 from aml_engine.database import models_advanced as _advanced_models  # noqa: F401
 from aml_engine.database import vector_models as _vector_models  # noqa: F401
+from aml_engine.database import models_agent as _agent_models  # noqa: F401
 
 
 
@@ -45,5 +46,10 @@ def _ensure_sqlite_columns(engine) -> None:
 
 def init_db() -> None:
     engine = get_engine()
+    if engine.dialect.name == "sqlite":
+        with engine.begin() as conn:
+            conn.execute(text("PRAGMA journal_mode=WAL"))
+            conn.execute(text("PRAGMA busy_timeout=30000"))
+            conn.execute(text("PRAGMA synchronous=NORMAL"))
     Base.metadata.create_all(bind=engine)
     _ensure_sqlite_columns(engine)
