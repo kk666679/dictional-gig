@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
 from typing import Any
 
-from nicegui import ui
+import httpx
+from nicegui import app, ui
 
 from aml_engine.ui.base import install_shimmer_css
 from aml_engine.ui.components import (
@@ -29,6 +32,21 @@ from aml_engine.ui.models import (
     ToolPart,
     ToolState,
 )
+
+
+def _auth_headers() -> dict[str, str]:
+    token = app.storage.user.get("aml_access_token")
+    if token:
+        return {"Authorization": f"Bearer {token}"}
+    return {}
+
+
+async def _post_json(path: str, payload: dict[str, Any]) -> dict[str, Any]:
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        r = await client.post(f"http://127.0.0.1:8000{path}", json=payload, headers=_auth_headers())
+        if r.status_code >= 400:
+            raise RuntimeError(f"{r.status_code}: {r.text[:300]}")
+        return r.json()
 
 
 def build_chat_page(*, api_base: str = "") -> None:
@@ -92,8 +110,8 @@ def build_chat_page(*, api_base: str = "") -> None:
                         "entity_id": (entity_id.value or "").strip() or None,
                         "context": {"source": "nicegui-ui"},
                     }
-                    trace.write(f"$ orchestrator.run\n{payload}\n\n")
-                    data = await _run_agents(payload)
+                    trace.write(f"$ POST /agents/run\n{json.dumps(payload, default=str)}\n\n")
+                    data = await _post_json("/agents/run", payload)
                     _render_agent_result(message_area, data, trace)
                 except Exception as e:
                     with message_area:
@@ -111,29 +129,6 @@ def build_chat_page(*, api_base: str = "") -> None:
                 ],
                 on_click=lambda s: ui.notify(f"Suggestion selected: {s}", type="info"),
             )
-
-
-async def _run_agents(payload: dict[str, Any]) -> dict[str, Any]:
-    """Run orchestrator directly (same-process) to avoid UI auth loopback issues."""
-    import asyncio
-
-    from aml_engine.agents.base import AgentTask
-    from aml_engine.agents.multi_agent import MultiAgentOrchestrator
-
-    def _run() -> dict[str, Any]:
-        orch = MultiAgentOrchestrator()
-        task = AgentTask(
-            goal=payload.get("goal") or "",
-            case_id=payload.get("case_id"),
-            entity_id=payload.get("entity_id"),
-            alert_id=payload.get("alert_id"),
-            question=payload.get("question"),
-            context=payload.get("context") or {},
-        )
-        result = orch.run(task)
-        return result.to_dict()
-
-    return await asyncio.to_thread(_run)
 
 
 def _render_agent_result(container: ui.column, data: dict[str, Any], trace: Terminal) -> None:
@@ -178,15 +173,28 @@ def _render_agent_result(container: ui.column, data: dict[str, Any], trace: Term
         ui.label(str(data.get("disclaimer") or "Review-support output only; not a legal determination of guilt.")).classes("text-xs text-grey-6")
 
         if "report_agent" in (data.get("plan") or []):
+            approval_id = str((data.get("context") or {}).get("filing_id") or "manual-review")
             confirmation(
-                approval=ToolApproval(id=f"str-{(data.get('results') or [{}])[-1].get('agent','review')}"),
+                approval=ToolApproval(id=approval_id),
                 state=ToolState.APPROVAL_REQUESTED,
-                title="File STR draft/package?",
-                description="Human approval required. Filing/submission actions must be confirmed by an authorized reviewer and recorded in audit logs.",
-                on_decide=lambda d: ui.notify(
-                    "Approved for filing workflow" if d.approved else "Rejected - no filing action taken",
-                    type="positive" if d.approved else "warning",
-                ),
-                request_label="Approve and continue",
-                reject_label="Reject",
+                title="Record STR reviewer decision?",
+                description="Human approval required. This records an audited decision; it does not auto-submit to a regulator.",
+                on_decide=lambda d: asyncio.create_task(_record_decision(d, trace)),
+                request_label="Approve (record)",
+                reject_label="Reject (record)",
             )
+
+
+async def _record_decision(decision: ToolApproval, trace: Terminal) -> None:
+    filing_id = str(decision.id)
+    if not filing_id.isdigit():
+        ui.notify("No filing_id available to record decision (draft first).", type="warning")
+        trace.write(f"[decision] skipped (no filing_id): {filing_id}\n")
+        return
+    try:
+        result = await _post_json(f"/api/str/{filing_id}/decision", {"approved": bool(decision.approved), "reason": decision.reason or ""})
+        trace.write(f"[decision] {result}\n")
+        ui.notify("Decision recorded (audited)", type="positive" if decision.approved else "warning")
+    except Exception as e:
+        trace.write(f"[decision-error] {e}\n")
+        ui.notify(f"Decision record failed: {e}", type="negative")

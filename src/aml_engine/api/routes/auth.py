@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 from sqlalchemy import select
 
@@ -36,8 +36,25 @@ def _user_payload(user: UserModel) -> dict:
     }
 
 
+def _set_auth_cookie(response: Response, token: str) -> None:
+    # HttpOnly cookie for browser/UI navigation; API clients can continue using Bearer tokens.
+    response.set_cookie(
+        key="aml_access_token",
+        value=token,
+        httponly=True,
+        samesite="lax",
+        secure=False,
+        path="/",
+        max_age=60 * 60 * 12,
+    )
+
+
+def _clear_auth_cookie(response: Response) -> None:
+    response.delete_cookie(key="aml_access_token", path="/")
+
+
 @router.post("/bootstrap")
-def bootstrap(body: Creds):
+def bootstrap(body: Creds, response: Response):
     with session_scope() as s:
         existing = s.scalar(select(UserModel).limit(1))
         if existing:
@@ -45,6 +62,8 @@ def bootstrap(body: Creds):
             users = list(s.scalars(select(UserModel)).all())
             if len(users) == 1 and users[0].username == body.username:
                 users[0].password_hash = hash_password(body.password)
+                token = create_token(users[0].username, [r.strip() for r in (users[0].roles or "").split(",") if r.strip()])
+                _set_auth_cookie(response, token)
                 return {"status": "ok", "username": body.username, "reset": True}
             raise HTTPException(status_code=400, detail="users already exist; use the existing account or reset the DB (delete data/aml.db)")
         user = UserModel(
@@ -54,11 +73,13 @@ def bootstrap(body: Creds):
             display_name=body.username,
         )
         s.add(user)
+    token = create_token(body.username, ["admin", "compliance_officer", "analyst"])
+    _set_auth_cookie(response, token)
     return {"status": "ok", "username": body.username}
 
 
 @router.post("/login")
-def login(body: Creds):
+def login(body: Creds, response: Response):
     with session_scope() as s:
         user = s.get(UserModel, body.username)
         if not user:
@@ -69,7 +90,14 @@ def login(body: Creds):
         token = create_token(user.username, roles)
         payload = _user_payload(user)
         payload.update({"access_token": token, "token_type": "bearer"})
+        _set_auth_cookie(response, token)
         return payload
+
+
+@router.post("/logout")
+def logout(response: Response):
+    _clear_auth_cookie(response)
+    return {"status": "ok"}
 
 
 @router.get("/me")

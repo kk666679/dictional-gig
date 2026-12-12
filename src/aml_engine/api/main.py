@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, ORJSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, ORJSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from aml_engine.api.routes import (
@@ -27,6 +27,7 @@ from aml_engine.api.routes import (
     str_tracking,
     transactions,
 )
+from aml_engine.api.ui_auth import UIAuthMiddleware
 from aml_engine.core.config import get_config, validate_runtime_security
 from aml_engine.core.logging import configure_logging
 from aml_engine.database.init import init_db
@@ -36,6 +37,7 @@ from aml_engine.ui.mount import mount_nicegui
 configure_logging()
 app = FastAPI(title="AML Transaction Intelligence", version="0.4.0", default_response_class=ORJSONResponse)
 app.add_middleware(MetricsMiddleware)
+app.add_middleware(UIAuthMiddleware)
 
 
 @app.middleware("http")
@@ -120,3 +122,9 @@ def index():
     if UI_MOUNTED:
         return RedirectResponse(url="/ui/")
     return FileResponse(STATIC / "index.html")
+
+
+if not UI_MOUNTED:
+    @app.get("/ui/{path:path}", include_in_schema=False)
+    async def ui_disabled(path: str):
+        return JSONResponse({"detail": "UI layer disabled"}, status_code=404)
