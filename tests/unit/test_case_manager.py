@@ -1,9 +1,13 @@
+import pytest
+
+try:
+    import sqlalchemy  # noqa: F401
+except Exception:
+    pytest.skip("sqlalchemy not usable in this environment", allow_module_level=True)
+
 from aml_engine.database.init import init_db
 from aml_engine.investigation.case_manager import CaseManager
 
-
-import pytest
-pytest.importorskip("sqlalchemy")
 
 def test_case_manager_lifecycle():
     init_db()

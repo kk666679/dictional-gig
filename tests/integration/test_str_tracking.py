@@ -1,5 +1,8 @@
 import pytest
-pytest.importorskip("sqlalchemy")
+try:
+    import sqlalchemy  # noqa: F401
+except Exception:
+    pytest.skip("sqlalchemy not usable in this environment", allow_module_level=True)
 
 def test_str_lifecycle(tmp_path, monkeypatch):
     db = tmp_path / "str.db"

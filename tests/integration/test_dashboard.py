@@ -1,5 +1,9 @@
 import pytest
-pytest.importorskip("sqlalchemy")
+try:
+    import sqlalchemy  # noqa: F401
+except Exception:
+    pytest.skip("sqlalchemy not usable in this environment", allow_module_level=True)
+pytest.importorskip("fastapi")
 
 def test_dashboard_endpoints(tmp_path, monkeypatch):
     db = tmp_path / "dash.db"

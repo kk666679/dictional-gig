@@ -2,9 +2,12 @@
 
 import pytest
 
-pytest.importorskip("sqlalchemy")
-
-import bcrypt
+bcrypt = pytest.importorskip("bcrypt")
+jwtmod = pytest.importorskip("jwt")
+try:
+    import sqlalchemy  # noqa: F401
+except Exception:
+    pytest.skip("sqlalchemy not usable in this environment", allow_module_level=True)
 
 from aml_engine.security.auth import create_token, decode_token, hash_password, require_role, require_user, verify_password
 
@@ -16,7 +19,8 @@ def test_hash_password() -> None:
     assert verify_password(password, hashed)
 
 
-def test_create_and_decode_token() -> None:
+def test_create_and_decode_token(monkeypatch) -> None:
+    monkeypatch.setenv("AML_JWT_SECRET", "test-secret-123456789012345678901234567890")
     username = "admin"
     roles = ["admin", "compliance_officer", "analyst"]
     token = create_token(username, roles)
