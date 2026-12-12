@@ -13,8 +13,12 @@ from aml_engine.core.config import get_config
 def get_engine():
     cfg = get_config()
     url = cfg.app.database_url
-    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    return create_engine(url, future=True, echo=False, connect_args=connect_args)
+    connect_args = {}
+    engine_kwargs = {}
+    if url.startswith("sqlite"):
+        connect_args = {"check_same_thread": False, "timeout": 30}
+        engine_kwargs["pool_pre_ping"] = True
+    return create_engine(url, future=True, echo=False, connect_args=connect_args, **engine_kwargs)
 
 
 def reset_engine() -> None:

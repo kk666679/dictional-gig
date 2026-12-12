@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 from typing import Any
 
 try:
@@ -9,10 +8,13 @@ try:
 except Exception:  # pragma: no cover
     redis = None
 
+from aml_engine.core.config import get_config
+
 
 class RedisCache:
-    def __init__(self, url: str | None = None, prefix: str = 'aml:'):
-        self.url = url or os.getenv('AML_REDIS_URL', 'redis://localhost:6379/0')
+    def __init__(self, url: str | None = None, prefix: str = "aml:"):
+        cfg = get_config()
+        self.url = url or cfg.workers.redis_url
         self.prefix = prefix
         self._client = None
 

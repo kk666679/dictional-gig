@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-import os
-import time
-
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from starlette.requests import Request
 from starlette.responses import Response
+
+from aml_engine.core.config import get_config
 
 REQUEST_COUNT = Counter("aml_http_requests_total", "HTTP requests", ["method", "path", "status"])
 REQUEST_LATENCY = Histogram("aml_http_request_seconds", "Request latency", ["method", "path"])
@@ -39,15 +38,13 @@ class MetricsMiddleware:
 
 
 def _client_allowed(request: Request) -> bool:
-    # In production, restrict metrics to internal networks unless explicitly opened.
-    if os.getenv("AML_METRICS_PUBLIC", "0") == "1":
+    cfg = get_config()
+    if cfg.security.metrics_public:
         return True
-    env = os.getenv("AML_ENV", "development").lower()
-    if env != "production":
+    if not cfg.is_production:
         return True
     host = (request.client.host if request.client else "") or ""
-    allow = os.getenv("AML_METRICS_ALLOWLIST", "127.0.0.1,::1,10.,172.16.,172.17.,172.18.,172.19.,172.20.,172.21.,172.22.,172.23.,172.24.,172.25.,172.26.,172.27.,172.28.,172.29.,172.30.,172.31.,192.168.")
-    prefixes = [p.strip() for p in allow.split(",") if p.strip()]
+    prefixes = [p.strip() for p in cfg.security.metrics_allowlist if p.strip()]
     return any(host.startswith(p) or host == p for p in prefixes)
 
 

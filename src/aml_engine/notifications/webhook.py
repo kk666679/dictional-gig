@@ -1,11 +1,8 @@
 from __future__ import annotations
 
-import json
-import os
-
 import httpx
 
-from aml_engine.core.logging import configure_logging
+from aml_engine.core.config import get_config
 
 
 def _post_json(url: str, payload: dict) -> None:
@@ -18,9 +15,10 @@ def _post_json(url: str, payload: dict) -> None:
 
 def notify_high(entity_id: str, score: float, rule_hits: list[str]) -> None:
     payload = {"entity_id": entity_id, "score": score, "classification": "HIGH", "rule_hits": rule_hits}
-    url = os.getenv("AML_WEBHOOK_URL")
-    slack = os.getenv("AML_SLACK_WEBHOOK_URL")
-    teams = os.getenv("AML_TEAMS_WEBHOOK_URL")
+    cfg = get_config().notifications
+    url = cfg.webhook_url
+    slack = cfg.slack_webhook_url
+    teams = cfg.teams_webhook_url
     try:
         if url:
             _post_json(url, payload)

@@ -4,14 +4,24 @@ import os
 import structlog
 
 
-def configure_logging() -> None:
-    level_name = os.getenv("AML_LOG_LEVEL", "INFO").upper()
-    if os.getenv("AML_ENV", "").lower() == "production" and not os.getenv("AML_LOG_LEVEL"):
-        level_name = "INFO"
-    if os.getenv("AML_ENV", "").lower() == "development" and not os.getenv("AML_LOG_LEVEL"):
-        level_name = "DEBUG"
-    level = getattr(logging, level_name, logging.INFO)
-    logging.basicConfig(level=level, format="%(message)s")
+def _level(level_name: str | None = None) -> int:
+    # Explicit arg wins; then env override; then central config; then env-aware default.
+    name = level_name or os.getenv("AML_LOG_LEVEL")
+    if not name:
+        try:
+            from aml_engine.core.config import get_config
+
+            cfg = get_config()
+            name = cfg.observability.log_level or ("INFO" if cfg.app.env.lower() == "production" else "DEBUG")
+        except Exception:
+            env = os.getenv("AML_ENV", "development").lower()
+            name = "INFO" if env == "production" else "DEBUG"
+    return getattr(logging, str(name).upper(), logging.INFO)
+
+
+def configure_logging(level_name: str | None = None) -> None:
+    level = _level(level_name)
+    logging.basicConfig(level=level, format="%(message)s", force=True)
     structlog.configure(
         processors=[
             structlog.processors.TimeStamper(fmt="iso"),
