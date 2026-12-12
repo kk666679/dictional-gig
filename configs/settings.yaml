@@ -2,6 +2,9 @@ app:
   name: aml-transaction-intelligence
   env: development
   database_url: "sqlite:///./data/aml.db"
+  async_database_url: ""
+  default_org: default
+  jwt_ttl_seconds: 3600
 
 detection:
   velocity_window_hours: 24
@@ -22,3 +25,101 @@ reporting:
 controls:
   triage_sla_hours: 24
   str_sla_hours: 48
+
+security:
+  jwt_secret: change-me
+  jwt_algorithm: HS256
+  metrics_public: false
+  strict_security: false
+  metrics_allowlist:
+    - "127.0.0.1"
+    - "::1"
+    - "10."
+    - "172.16."
+    - "172.17."
+    - "172.18."
+    - "172.19."
+    - "172.20."
+    - "172.21."
+    - "172.22."
+    - "172.23."
+    - "172.24."
+    - "172.25."
+    - "172.26."
+    - "172.27."
+    - "172.28."
+    - "172.29."
+    - "172.30."
+    - "172.31."
+    - "192.168."
+
+pii:
+  enabled: true
+  use_presidio: true
+  placeholder_template: "<{entity_type}>"
+
+llm:
+  enabled: false
+  provider: litellm            # litellm | openai | project_ai_gateway | deterministic
+  model: gpt-4o-mini
+  timeout_seconds: 20
+  max_tokens: 600
+  redact_pii: true
+  block_on_pii: false
+  allow_provider_fallback: false
+  allowed_providers: [deterministic, litellm, openai, project_ai_gateway]
+  api_base: ""                # OpenAI-compatible AI gateway base URL
+  api_key_env: ""             # env var containing gateway API key/token
+  gateway_user: ""
+  gateway_tags: []
+  system_prompt: "You are an AML compliance assistant. Be factual, cite evidence IDs/rule IDs, and never make a legal determination of guilt or wrongdoing."
+
+redis:
+  url: "redis://localhost:6379/0"
+
+storage:
+  s3_enabled: false
+  s3_bucket: aml-evidence
+  s3_region: ap-southeast-1
+  s3_endpoint_url: ""
+
+embedding:
+  provider: deterministic      # deterministic | openai | sentence-transformers | ollama
+  dim: 384
+  model: ""
+
+rag:
+  enabled: true
+  top_k: 5
+  chunk_size: 500
+  chunk_overlap: 80
+  rerank_enabled: true
+  max_context_chars: 6000
+  use_llm: false
+
+notifications:
+  webhook_url: ""
+  slack_webhook_url: ""
+  teams_webhook_url: ""
+
+observability:
+  log_level: ""                # INFO/DEBUG; defaults by env when empty
+
+# Blueprint Layer 0 — Knowledge graph (adapters implemented incrementally)
+graph:
+  enabled: false
+  provider: memory             # memory | neo4j | neptune | kuzu (future)
+  uri: ""
+  database: ""
+  username: ""
+  password: ""
+  evidence_max_nodes: 200
+  evidence_max_edges: 500
+  evidence_max_hops: 3
+
+# Blueprint Layer 1/2 — Agentic primitives and orchestration (feature flags)
+agentic:
+  primitives_enabled: false
+  orchestration_enabled: false
+  require_action_log: true
+  max_tool_steps_per_task: 30
