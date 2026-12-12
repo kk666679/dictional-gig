@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import os
 from typing import Generator
 
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import HTTPException, Request, status
 from sqlalchemy.orm import Session
 
+from aml_engine.core.config import get_config
 from aml_engine.database.connection import session_scope
 from aml_engine.security.auth import get_current_user
 
@@ -19,7 +19,19 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def get_optional_user(request: Request) -> dict | None:
-    return get_current_user(request.headers.get("authorization"))
+    auth = request.headers.get("authorization")
+    token = None
+    if auth and auth.lower().startswith("bearer "):
+        token = auth.split(" ", 1)[1].strip()
+    if not token:
+        token = request.query_params.get("token")
+    if not token:
+        return None
+    try:
+        from aml_engine.security.auth import decode_token
+        return decode_token(token)
+    except Exception:
+        return None
 
 
 def require_roles(*roles: str):
@@ -44,7 +56,10 @@ def require_roles(*roles: str):
     return dep
 
 
-def tenant_scope(entity_id: str | None = None) -> str | None:
-    """Lightweight multi-tenancy hook. When AML_TENANCY_MODE=enforced, callers must pass org via header in future.
-    Currently returns org_id if provided by env/request context; default single-tenant."""
-    return os.getenv("AML_ORG_ID")
+def tenant_scope(request: Request | None = None, entity_id: str | None = None) -> str | None:
+    """Lightweight multi-tenancy hook. Single-tenant default; request header overrides config."""
+    if request is not None:
+        org = getattr(request.state, "org_id", None)
+        if org:
+            return str(org)
+    return get_config().app.default_org
