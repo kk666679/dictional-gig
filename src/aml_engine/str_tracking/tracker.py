@@ -41,6 +41,22 @@ class STRTracker:
                                  case_id=row.case_id, detail={"filing_id": filing_id}))
         return {"id": row.id, "status": row.status}
 
+    def record_decision(self, filing_id: int, *, approved: bool, by: str, reason: str = "") -> dict:
+        """Human review decision before filing/outcome progression."""
+        row = self.s.get(STRFilingModel, filing_id)
+        if not row:
+            raise ValueError("filing not found")
+        decision = "APPROVED" if approved else "REJECTED"
+        row.outcome_notes = (reason or row.outcome_notes or "")[:1000]
+        action = "STR_APPROVED_FOR_FILING" if approved else "STR_REJECTED"
+        self.s.add(AuditLogModel(
+            actor=by,
+            action=action,
+            case_id=row.case_id,
+            detail={"filing_id": filing_id, "decision": decision, "reason": (reason or "")[:500]},
+        ))
+        return {"id": row.id, "status": row.status, "decision": decision}
+
     def record_outcome(self, filing_id: int, outcome: str, notes: str, by: str) -> dict:
         """outcome: PROSECUTED | CLOSED_NO_ACTION | UNDER_INVESTIGATION"""
         row = self.s.get(STRFilingModel, filing_id)

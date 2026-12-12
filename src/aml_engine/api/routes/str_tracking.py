@@ -24,6 +24,11 @@ class OutcomeIn(BaseModel):
     notes: str = ""
 
 
+class DecisionIn(BaseModel):
+    approved: bool
+    reason: str = ""
+
+
 @router.post("/draft")
 def create_draft(body: DraftIn, user: dict = Depends(require_user)):
     with session_scope() as s:
@@ -31,7 +36,7 @@ def create_draft(body: DraftIn, user: dict = Depends(require_user)):
 
 
 @router.post("/{filing_id}/submit")
-def submit(filing_id: int, body: SubmitIn, user: dict = Depends(require_user)):
+def submit(filing_id: int, body: SubmitIn, user: dict = Depends(require_role("admin", "compliance_officer"))):
     with session_scope() as s:
         try:
             return STRTracker(s).submit(filing_id, body.regulator_ref, user["sub"])
@@ -44,6 +49,21 @@ def acknowledge(filing_id: int, user: dict = Depends(require_user)):
     with session_scope() as s:
         try:
             return STRTracker(s).acknowledge(filing_id, user["sub"])
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/{filing_id}/decision")
+def decision(filing_id: int, body: DecisionIn, user: dict = Depends(require_role("admin", "compliance_officer"))):
+    """Record human reviewer decision (HITL gate). Audited; does not auto-submit externally."""
+    with session_scope() as s:
+        try:
+            return STRTracker(s).record_decision(
+                filing_id,
+                approved=body.approved,
+                by=user["sub"],
+                reason=body.reason,
+            )
         except Exception as e:
             raise HTTPException(status_code=400, detail=str(e))
 
