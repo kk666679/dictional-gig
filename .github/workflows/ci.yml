@@ -1,12 +1,44 @@
 name: ci
 on: [push, pull_request]
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [sqlite, postgres-no-vector]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: aml
+          POSTGRES_USER: aml
+          POSTGRES_PASSWORD: aml
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U aml -d aml"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
-      - run: pytest -q
+      - name: Install Postgres driver
+        if: matrix.mode == 'postgres-no-vector'
+        run: pip install "psycopg[binary]>=3.2.0"
+      - name: Run tests (SQLite/default)
+        if: matrix.mode == 'sqlite'
+        env:
+          AML_DATABASE_URL: sqlite:///./data/ci.db
+        run: pytest -q
+      - name: Run tests (Postgres without pgvector extension)
+        if: matrix.mode == 'postgres-no-vector'
+        env:
+          AML_PG_TEST: "1"
+          AML_DATABASE_URL: postgresql+psycopg://aml:aml@localhost:5432/aml
+        run: pytest -q

@@ -1,0 +1,22 @@
+{
+  "name": "aml-transaction-intelligence",
+  "private": true,
+  "version": "0.4.0",
+  "description": "AML transaction intelligence platform (FastAPI backend) with Prisma schema tooling",
+  "scripts": {
+    "prisma:validate": "prisma validate",
+    "prisma:generate": "prisma generate",
+    "prisma:db:pull": "prisma db pull",
+    "prisma:db:push": "prisma db push",
+    "prisma:migrate:dev": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "prisma:studio": "prisma studio"
+  },
+  "devDependencies": {
+    "prisma": "7.10.1"
+  },
+  "dependencies": {
+    "@prisma/client": "7.10.1",
+    "dotenv": "^16.4.5"
+  }
+}

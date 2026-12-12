@@ -68,10 +68,18 @@ services:
       AML_DATABASE_URL: postgresql+psycopg://aml:aml@db:5432/aml
       AML_ASYNC_DATABASE_URL: postgresql+asyncpg://aml:aml@db:5432/aml
       AML_CONFIG_DIR: configs
+      AML_MCP_TRANSPORT: ${AML_MCP_TRANSPORT:-stdio}
+      AML_MCP_HOST: 0.0.0.0
+      AML_MCP_PORT: 8765
+      AML_MCP_ROLE: ${AML_MCP_ROLE:-mcp_client}
+      AML_MCP_ACTOR: ${AML_MCP_ACTOR:-mcp}
+      AML_AGENTIC_PRIMITIVES_ENABLED: ${AML_AGENTIC_PRIMITIVES_ENABLED:-1}
+    ports:
+      - "8765:8765"
     depends_on:
       db:
         condition: service_healthy
-    command: python -m aml_engine.mcp_server.server
+    command: python -m aml_engine.mcp_server
     stdin_open: true
     tty: true
 

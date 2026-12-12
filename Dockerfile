@@ -11,14 +11,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential curl \
     && rm -rf /var/lib/apt/lists/*
 
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md requirements-llm.txt ./
 COPY src ./src
 COPY configs ./configs
 COPY scripts ./scripts
 COPY alembic.ini ./alembic.ini
 COPY alembic ./alembic
 
-RUN pip install --upgrade pip && pip install -e .
+RUN pip install --upgrade pip && pip install -e ".[mcp]" && pip install -r requirements-llm.txt
 
 # Default: API server
 EXPOSE 8000
