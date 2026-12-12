@@ -21,6 +21,7 @@ data/reports/*.graphml
 data/reports/*.gexf
 data/reports/audit_export.jsonl
 data/evidence_uploads/
+evaluation/reports/
 
 # OS/editor
 .DS_Store
@@ -31,3 +32,9 @@ Thumbs.db
 # Node (if any)
 node_modules/
 .vercel
+
+# Node / Prisma
+node_modules/
+.npm-cache/
+package-lock.json
+

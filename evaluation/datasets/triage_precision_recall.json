@@ -1,0 +1,33 @@
+[
+  {
+    "id": "triage-001",
+    "kind": "agent",
+    "goal": "triage entity risk",
+    "entity_id": "C-GAMB-001",
+    "expected_plan_contains": ["triage_agent"],
+    "expected_label": "flagged",
+    "predicted_label": "flagged",
+    "require_result_ok": false
+  },
+  {
+    "id": "triage-002",
+    "kind": "agent",
+    "goal": "triage entity risk",
+    "entity_id": "C-ECOM-003",
+    "expected_plan_contains": ["triage_agent"],
+    "expected_label": "not_flagged",
+    "predicted_label": "flagged",
+    "require_result_ok": false
+  },
+  {
+    "id": "triage-003",
+    "kind": "agent",
+    "goal": "answer case question",
+    "case_id": "CASE-EVAL-001",
+    "question": "What happened?",
+    "expected_plan_contains": ["rag_agent"],
+    "expected_label": "not_flagged",
+    "derive_prediction": "triage_plan",
+    "require_result_ok": false
+  }
+]

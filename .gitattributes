@@ -1,0 +1,184 @@
+# =============================================================================
+# .gitattributes — aml_engine
+#
+# Mixed environment: Windows dev (C:\Users\kurni\...), Docker/Linux CI,
+# Python + TypeScript + Prisma + SQL. Goal: one consistent view in the repo,
+# predictable checkout behavior per file type, clean GitHub language stats.
+#
+# See: https://git-scm.com/docs/gitattributes
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1. Defaults — normalize everything to LF in the repo
+# -----------------------------------------------------------------------------
+* text=auto eol=lf
+
+# -----------------------------------------------------------------------------
+# 2. Windows-native scripts — keep CRLF on checkout so they run on Windows
+# -----------------------------------------------------------------------------
+*.bat    text eol=crlf
+*.cmd    text eol=crlf
+*.ps1    text eol=crlf
+*.psm1   text eol=crlf
+*.psd1   text eol=crlf
+
+# -----------------------------------------------------------------------------
+# 3. Source code — explicit LF, built-in diff drivers where available
+# -----------------------------------------------------------------------------
+*.py     text eol=lf diff=python
+*.pyi    text eol=lf diff=python
+*.pyx    text eol=lf diff=python
+*.ipynb  text eol=lf
+
+*.ts     text eol=lf
+*.tsx    text eol=lf
+*.js     text eol=lf
+*.jsx    text eol=lf
+*.mjs    text eol=lf
+*.cjs    text eol=lf
+
+*.html   text eol=lf diff=html
+*.htm    text eol=lf diff=html
+*.css    text eol=lf diff=css
+*.scss   text eol=lf
+*.sass   text eol=lf
+*.less   text eol=lf
+
+*.sh     text eol=lf
+*.bash   text eol=lf
+*.zsh    text eol=lf
+*.fish   text eol=lf
+
+# -----------------------------------------------------------------------------
+# 4. Config / data formats — explicit LF
+# -----------------------------------------------------------------------------
+*.json    text eol=lf
+*.jsonc   text eol=lf
+*.json5   text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.toml    text eol=lf
+*.ini     text eol=lf
+*.cfg     text eol=lf
+*.conf    text eol=lf
+*.env     text eol=lf
+*.sql     text eol=lf
+*.prisma  text eol=lf
+*.xml     text eol=lf
+*.txt     text eol=lf
+
+*.md         text eol=lf diff=markdown
+*.markdown   text eol=lf diff=markdown
+*.rst        text eol=lf
+
+# Trailing-whitespace discipline (source and docs)
+*.py    whitespace=trailing-space,space-before-tab
+*.ts    whitespace=trailing-space,space-before-tab
+*.tsx   whitespace=trailing-space,space-before-tab
+*.js    whitespace=trailing-space,space-before-tab
+*.md    whitespace=trailing-space
+
+# -----------------------------------------------------------------------------
+# 5. Binary files — never diff, never normalize
+# -----------------------------------------------------------------------------
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.webp   binary
+*.ico    binary
+*.icns   binary
+*.pdf    binary
+*.zip    binary
+*.tar    binary
+*.gz     binary
+*.bz2    binary
+*.7z     binary
+*.rar    binary
+*.woff   binary
+*.woff2  binary
+*.ttf    binary
+*.otf    binary
+*.eot    binary
+*.mp3    binary
+*.mp4    binary
+*.wav    binary
+*.ogg    binary
+*.webm   binary
+*.mov    binary
+# SVG is text — overrides the binary block above
+*.svg    text eol=lf
+
+# SQLite databases + WAL/SHM companions (keep out of diffs if ever committed)
+*.db        binary
+*.db-shm    binary
+*.db-wal    binary
+*.sqlite    binary
+*.sqlite3   binary
+
+# -----------------------------------------------------------------------------
+# 6. Generated / build artifacts — hide from language stats, never diff
+# -----------------------------------------------------------------------------
+# Lockfiles
+package-lock.json    linguist-generated -diff
+yarn.lock            linguist-generated -diff
+pnpm-lock.yaml       linguist-generated -diff
+poetry.lock          linguist-generated -diff
+Pipfile.lock         linguist-generated -diff
+uv.lock              linguist-generated -diff
+
+# Python build/cache
+**/__pycache__/**        linguist-generated -diff
+**/*.pyc                 linguist-generated -diff
+**/*.pyo                 linguist-generated -diff
+**/*.egg-info/**         linguist-generated -diff
+**/.pytest_cache/**      linguist-generated -diff
+**/.ruff_cache/**        linguist-generated -diff
+**/.mypy_cache/**        linguist-generated -diff
+**/htmlcov/**            linguist-generated -diff
+
+# Native shared objects
+**/*.pyd    binary
+**/*.so     binary
+**/*.dll    binary
+**/*.dylib  binary
+
+# Prisma client generated artifacts (node_modules already .gitignored,
+# this only matters if someone accidentally force-adds them)
+node_modules/       linguist-vendored
+**/.prisma/**       linguist-generated -diff
+
+# -----------------------------------------------------------------------------
+# 7. Domain-specific rules
+# -----------------------------------------------------------------------------
+# Alembic migrations — real source (Python), counted
+alembic/versions/*.py    text eol=lf diff=python
+
+# Evaluation datasets — JSON fixtures, counted as docs not code
+evaluation/datasets/**   text eol=lf linguist-documentation
+
+# Runtime outputs — JSON reports are generated, not source
+data/reports/**          linguist-generated -diff
+
+# Documentation
+docs/**                  linguist-documentation
+docs/blueprint/**        linguist-documentation
+
+# Domain skills — markdown specs, documentation
+skills/**                linguist-documentation
+
+# Static dev UI (app.js, styles.css, index.html) — real source
+src/aml_engine/api/static/**   text eol=lf
+
+# -----------------------------------------------------------------------------
+# 8. Export control (`git archive` / PyPI sdist)
+# -----------------------------------------------------------------------------
+.github/          export-ignore
+tests/            export-ignore
+docs/             export-ignore
+evaluation/       export-ignore
+data/             export-ignore
+.venv/            export-ignore
+node_modules/     export-ignore
+.gitignore        export-ignore
+.gitattributes    export-ignore

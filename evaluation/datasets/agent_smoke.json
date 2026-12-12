@@ -1,0 +1,8 @@
+[
+  {
+    "id": "agent-001",
+    "kind": "agent",
+    "goal": "triage entity risk",
+    "entity_id": "C-GAMB-001"
+  }
+]
