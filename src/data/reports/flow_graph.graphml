@@ -1,0 +1,147 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d2" for="edge" attr.name="txn" attr.type="string" />
+  <key id="d1" for="edge" attr.name="currency" attr.type="string" />
+  <key id="d0" for="edge" attr.name="amount" attr.type="double" />
+  <graph edgedefault="directed">
+    <node id="EWALLET-0" />
+    <node id="C-GAMB-001" />
+    <node id="EWALLET-1" />
+    <node id="EWALLET-2" />
+    <node id="C-ECOM-002" />
+    <node id="EWALLET-H0" />
+    <node id="C-ECOM-003" />
+    <node id="EWALLET-H3" />
+    <node id="EWALLET-H1" />
+    <node id="EWALLET-H4" />
+    <node id="EWALLET-H2" />
+    <node id="EWALLET-RANDOM-0" />
+    <node id="EWALLET-MULE-01" />
+    <node id="EWALLET-RANDOM-1" />
+    <node id="EWALLET-RANDOM-2" />
+    <node id="EWALLET-RANDOM-3" />
+    <node id="EWALLET-RANDOM-4" />
+    <node id="EWALLET-RANDOM-5" />
+    <node id="EWALLET-RANDOM-6" />
+    <node id="EWALLET-RANDOM-7" />
+    <node id="EWALLET-STRUCT-01" />
+    <node id="EWALLET-SHELL-01" />
+    <node id="EWALLET-EXIT" />
+    <node id="PSP-AGGREGATOR-01" />
+    <edge source="EWALLET-0" target="C-GAMB-001">
+      <data key="d0">550.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-SUSP-009</data>
+    </edge>
+    <edge source="C-GAMB-001" target="C-ECOM-002">
+      <data key="d0">1200.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-FLOW-003</data>
+    </edge>
+    <edge source="C-GAMB-001" target="EWALLET-SHELL-01">
+      <data key="d0">3000.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-LAYER-00</data>
+    </edge>
+    <edge source="EWALLET-1" target="C-GAMB-001">
+      <data key="d0">550.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-SUSP-010</data>
+    </edge>
+    <edge source="EWALLET-2" target="C-GAMB-001">
+      <data key="d0">550.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-SUSP-011</data>
+    </edge>
+    <edge source="C-ECOM-002" target="EWALLET-EXIT">
+      <data key="d0">3000.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-LAYER-02</data>
+    </edge>
+    <edge source="EWALLET-H0" target="C-ECOM-003">
+      <data key="d0">197.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-HIST-01-15</data>
+    </edge>
+    <edge source="EWALLET-H3" target="C-ECOM-003">
+      <data key="d0">61.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-HIST-01-18</data>
+    </edge>
+    <edge source="EWALLET-H1" target="C-ECOM-003">
+      <data key="d0">152.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-HIST-01-21</data>
+    </edge>
+    <edge source="EWALLET-H4" target="C-ECOM-003">
+      <data key="d0">87.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-HIST-01-09</data>
+    </edge>
+    <edge source="EWALLET-H2" target="C-ECOM-003">
+      <data key="d0">142.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-HIST-01-12</data>
+    </edge>
+    <edge source="EWALLET-RANDOM-0" target="EWALLET-MULE-01">
+      <data key="d0">500.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-MULE-IN-00</data>
+    </edge>
+    <edge source="EWALLET-MULE-01" target="C-GAMB-001">
+      <data key="d0">1000.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-MULE-OUT-05</data>
+    </edge>
+    <edge source="EWALLET-RANDOM-1" target="EWALLET-MULE-01">
+      <data key="d0">1000.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-MULE-IN-01</data>
+    </edge>
+    <edge source="EWALLET-RANDOM-2" target="EWALLET-MULE-01">
+      <data key="d0">1500.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-MULE-IN-02</data>
+    </edge>
+    <edge source="EWALLET-RANDOM-3" target="EWALLET-MULE-01">
+      <data key="d0">500.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-MULE-IN-03</data>
+    </edge>
+    <edge source="EWALLET-RANDOM-4" target="EWALLET-MULE-01">
+      <data key="d0">1000.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-MULE-IN-04</data>
+    </edge>
+    <edge source="EWALLET-RANDOM-5" target="EWALLET-MULE-01">
+      <data key="d0">1500.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-MULE-IN-05</data>
+    </edge>
+    <edge source="EWALLET-RANDOM-6" target="EWALLET-MULE-01">
+      <data key="d0">500.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-MULE-IN-06</data>
+    </edge>
+    <edge source="EWALLET-RANDOM-7" target="EWALLET-MULE-01">
+      <data key="d0">1000.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-MULE-IN-07</data>
+    </edge>
+    <edge source="EWALLET-STRUCT-01" target="C-GAMB-001">
+      <data key="d0">2900.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-STRUCT-04</data>
+    </edge>
+    <edge source="EWALLET-SHELL-01" target="C-ECOM-002">
+      <data key="d0">3000.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-LAYER-01</data>
+    </edge>
+    <edge source="PSP-AGGREGATOR-01" target="C-ECOM-002">
+      <data key="d0">50000.0</data>
+      <data key="d1">MYR</data>
+      <data key="d2">TX-PSP-02</data>
+    </edge>
+  </graph>
+</graphml>

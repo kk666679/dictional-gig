@@ -1,0 +1,6 @@
+{"id": 1, "case_id": "CASE-20261213065045-MB-001", "action": "CASE_CREATED", "actor": "pipeline", "detail": {"entity_id": "C-GAMB-001", "classification": "HIGH"}, "created_at": "2026-12-13T06:50:46.494158"}
+{"id": 2, "case_id": "CASE-20261213065045-OM-002", "action": "CASE_CREATED", "actor": "pipeline", "detail": {"entity_id": "C-ECOM-002", "classification": "HIGH"}, "created_at": "2026-12-13T06:50:46.494174"}
+{"id": 3, "case_id": null, "action": "TRIAGE_ACKNOWLEDGED", "actor": "admin", "detail": {"finding_id": 3090, "reason": "curl verify", "entity_id": "C-GAMB-001"}, "created_at": "2026-12-13T06:50:50.398707"}
+{"id": 4, "case_id": "CASE-20261213054324-MB-001", "action": "STR_EDIT", "actor": "admin", "detail": {"section": "analyst_notes", "comment": "curl", "action_taken": "MONITOR", "officer_determination": "ESCALATE"}, "created_at": "2026-12-13T06:50:55.022859"}
+{"id": 5, "case_id": null, "action": "TRIAGE_ACKNOWLEDGED", "actor": "admin", "detail": {"finding_id": 3090, "reason": "curl verify", "entity_id": "C-GAMB-001"}, "created_at": "2026-12-13T07:19:45.678107"}
+{"id": 6, "case_id": "CASE-20261213054324-MB-001", "action": "STR_EDIT", "actor": "admin", "detail": {"section": "analyst_notes", "comment": "curl", "action_taken": "MONITOR", "officer_determination": "ESCALATE"}, "created_at": "2026-12-13T07:19:46.016831"}

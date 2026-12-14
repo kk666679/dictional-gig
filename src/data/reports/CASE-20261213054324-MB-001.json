@@ -1,0 +1,2805 @@
+{
+  "case_id": "CASE-20261213054324-MB-001",
+  "entity_id": "C-GAMB-001",
+  "classification": "HIGH",
+  "score": 1.0,
+  "generated_at": "2026-12-13T07:19:48.379493+00:00",
+  "explanation": {
+    "rule_hits": [
+      {
+        "rule_id": "AML-001",
+        "weight": 0.3,
+        "evidence": {
+          "destination": "C-GAMB-001",
+          "reason": "suspected gambling link"
+        }
+      },
+      {
+        "rule_id": "AML-002",
+        "weight": 0.2,
+        "evidence": {
+          "declared_business": "gaming",
+          "payment_purpose": "invoice"
+        }
+      },
+      {
+        "rule_id": "AML-007",
+        "weight": 0.2,
+        "evidence": {
+          "account_id": "C-GAMB-001",
+          "fan_in": 5,
+          "fan_out": 2,
+          "avg_hold_hours": 4.0,
+          "txn_count_24h": 28,
+          "round_amount_ratio": 0.571,
+          "mule_score": 0.75
+        }
+      },
+      {
+        "rule_id": "AML-010",
+        "weight": 0.2,
+        "evidence": {
+          "path": [
+            "EWALLET-STRUCT-01",
+            "C-GAMB-001",
+            "EWALLET-SHELL-01"
+          ],
+          "amount": 2900.0,
+          "duration_hours": 0.0,
+          "hops": 2
+        }
+      },
+      {
+        "rule_id": "AML-006",
+        "weight": 0.1,
+        "evidence": {
+          "missing_fields": [
+            "transaction_reference"
+          ]
+        }
+      },
+      {
+        "rule_id": "AML-005",
+        "weight": 0.15,
+        "evidence": {
+          "destination_account": "C-GAMB-001",
+          "recent_count": 10,
+          "amount": 550.0
+        }
+      },
+      {
+        "rule_id": "AML-008",
+        "weight": 0.15,
+        "evidence": {
+          "account_id": "EWALLET-STRUCT-01",
+          "threshold": 3000,
+          "txn_count": 5,
+          "aggregate": 14500.0,
+          "window_start": "2026-12-11T19:48:02.187619",
+          "window_end": "2026-12-11T23:48:02.187619",
+          "evidence": {
+            "amounts": [
+              2900.0,
+              2900.0,
+              2900.0,
+              2900.0,
+              2900.0
+            ],
+            "ids": [
+              "TX-STRUCT-04",
+              "TX-STRUCT-03",
+              "TX-STRUCT-02",
+              "TX-STRUCT-01",
+              "TX-STRUCT-00"
+            ]
+          }
+        }
+      },
+      {
+        "rule_id": "AML-009",
+        "weight": 0.15,
+        "evidence": {
+          "mismatch": true,
+          "not_in_merchant_registry": false,
+          "hit_count": 2
+        }
+      },
+      {
+        "rule_id": "AML-003",
+        "weight": 0.15,
+        "evidence": {
+          "owner_id": "OWNER-9",
+          "shared_with_suspected": true
+        }
+      }
+    ],
+    "combinations": [
+      {
+        "combination": "COMBO-MULE-STRUCT",
+        "rules": [
+          "AML-007",
+          "AML-008"
+        ],
+        "bonus": 0.2,
+        "narrative": "Mule account behaviour + structuring pattern \u2014 hallmark of coordinated laundering."
+      },
+      {
+        "combination": "COMBO-SHELL-LAYER",
+        "rules": [
+          "AML-009",
+          "AML-010"
+        ],
+        "bonus": 0.25,
+        "narrative": "Corporate-form disguise + multi-hop layering \u2014 classic shell-chain."
+      },
+      {
+        "combination": "COMBO-GAMB-MULE",
+        "rules": [
+          "AML-001",
+          "AML-007"
+        ],
+        "bonus": 0.15,
+        "narrative": "Suspected gambling exposure flowing through mule infrastructure."
+      },
+      {
+        "combination": "COMBO-STRUCT-MULE-LAYER",
+        "rules": [
+          "AML-007",
+          "AML-008",
+          "AML-010"
+        ],
+        "bonus": 0.3,
+        "narrative": "Structuring + mule + layering \u2014 mature laundering network."
+      }
+    ],
+    "summary": "Score 1.00 from 105 finding(s) (4 combination(s)).",
+    "disclaimer": "Review priority only; not a legal determination."
+  },
+  "transaction_summary": {
+    "count": 28,
+    "total_amount": 34900.0
+  },
+  "findings": [
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-SUSP-011"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "invoice"
+      },
+      "transaction_id": "TX-SUSP-011"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-SUSP-011"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "invoice",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-SUSP-011"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "NO_FINDING",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 1,
+        "amount": 550.0
+      },
+      "transaction_id": "TX-SUSP-011"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-SUSP-011"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-SUSP-011"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-011"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-SUSP-011"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-SUSP-011"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-011"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-SUSP-010"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-SUSP-010"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-SUSP-010"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-SUSP-010"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "NO_FINDING",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 2,
+        "amount": 550.0
+      },
+      "transaction_id": "TX-SUSP-010"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-SUSP-010"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-SUSP-010"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-010"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-SUSP-010"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-SUSP-010"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-010"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-SUSP-009"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "invoice"
+      },
+      "transaction_id": "TX-SUSP-009"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-SUSP-009"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "invoice",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-SUSP-009"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "NO_FINDING",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 3,
+        "amount": 550.0
+      },
+      "transaction_id": "TX-SUSP-009"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-SUSP-009"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-SUSP-009"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-009"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-SUSP-009"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-SUSP-009"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-009"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-SUSP-008"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-SUSP-008"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-SUSP-008"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-SUSP-008"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "NO_FINDING",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 4,
+        "amount": 550.0
+      },
+      "transaction_id": "TX-SUSP-008"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "missing_fields": [
+          "transaction_reference"
+        ]
+      },
+      "transaction_id": "TX-SUSP-008"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-SUSP-008"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-008"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-SUSP-008"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-SUSP-008"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-008"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-SUSP-007"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "invoice"
+      },
+      "transaction_id": "TX-SUSP-007"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-SUSP-007"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "invoice",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-SUSP-007"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "NO_FINDING",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 5,
+        "amount": 550.0
+      },
+      "transaction_id": "TX-SUSP-007"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-SUSP-007"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-SUSP-007"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-007"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-SUSP-007"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-SUSP-007"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-007"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-SUSP-006"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-SUSP-006"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-SUSP-006"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-SUSP-006"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "NO_FINDING",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 6,
+        "amount": 550.0
+      },
+      "transaction_id": "TX-SUSP-006"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-SUSP-006"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-SUSP-006"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-006"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-SUSP-006"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-SUSP-006"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-006"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-SUSP-005"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "invoice"
+      },
+      "transaction_id": "TX-SUSP-005"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-SUSP-005"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "invoice",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-SUSP-005"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "NO_FINDING",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 7,
+        "amount": 550.0
+      },
+      "transaction_id": "TX-SUSP-005"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-SUSP-005"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-SUSP-005"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-005"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-SUSP-005"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-SUSP-005"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-005"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-SUSP-004"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-SUSP-004"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-SUSP-004"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-SUSP-004"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "NO_FINDING",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 8,
+        "amount": 550.0
+      },
+      "transaction_id": "TX-SUSP-004"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "missing_fields": [
+          "transaction_reference"
+        ]
+      },
+      "transaction_id": "TX-SUSP-004"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-SUSP-004"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-004"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-SUSP-004"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-SUSP-004"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-004"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-SUSP-003"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "invoice"
+      },
+      "transaction_id": "TX-SUSP-003"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-SUSP-003"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "invoice",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-SUSP-003"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "NO_FINDING",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 9,
+        "amount": 550.0
+      },
+      "transaction_id": "TX-SUSP-003"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-SUSP-003"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-SUSP-003"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-003"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-SUSP-003"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-SUSP-003"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-003"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-SUSP-002"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-SUSP-002"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-SUSP-002"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-SUSP-002"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 10,
+        "amount": 550.0
+      },
+      "transaction_id": "TX-SUSP-002"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-SUSP-002"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-SUSP-002"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-002"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-SUSP-002"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-SUSP-002"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-002"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-SUSP-001"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "invoice"
+      },
+      "transaction_id": "TX-SUSP-001"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-SUSP-001"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "invoice",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-SUSP-001"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 11,
+        "amount": 550.0
+      },
+      "transaction_id": "TX-SUSP-001"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-SUSP-001"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-SUSP-001"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-001"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-SUSP-001"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-SUSP-001"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-001"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-SUSP-000"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-SUSP-000"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-SUSP-000"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-SUSP-000"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 12,
+        "amount": 550.0
+      },
+      "transaction_id": "TX-SUSP-000"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "missing_fields": [
+          "transaction_reference"
+        ]
+      },
+      "transaction_id": "TX-SUSP-000"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-SUSP-000"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-000"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-SUSP-000"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-SUSP-000"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-SUSP-000"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-STRUCT-04"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-STRUCT-04"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-STRUCT-04"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-STRUCT-04"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 13,
+        "amount": 2900.0
+      },
+      "transaction_id": "TX-STRUCT-04"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-STRUCT-04"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-STRUCT-04"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "EWALLET-STRUCT-01",
+        "threshold": 3000,
+        "txn_count": 5,
+        "aggregate": 14500.0,
+        "window_start": "2026-12-11T19:48:02.187619",
+        "window_end": "2026-12-11T23:48:02.187619",
+        "evidence": {
+          "amounts": [
+            2900.0,
+            2900.0,
+            2900.0,
+            2900.0,
+            2900.0
+          ],
+          "ids": [
+            "TX-STRUCT-04",
+            "TX-STRUCT-03",
+            "TX-STRUCT-02",
+            "TX-STRUCT-01",
+            "TX-STRUCT-00"
+          ]
+        }
+      },
+      "transaction_id": "TX-STRUCT-04"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 2
+      },
+      "transaction_id": "TX-STRUCT-04"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-STRUCT-04"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-STRUCT-04"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-STRUCT-03"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-STRUCT-03"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-STRUCT-03"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-STRUCT-03"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 14,
+        "amount": 2900.0
+      },
+      "transaction_id": "TX-STRUCT-03"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-STRUCT-03"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-STRUCT-03"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "EWALLET-STRUCT-01",
+        "threshold": 3000,
+        "txn_count": 5,
+        "aggregate": 14500.0,
+        "window_start": "2026-12-11T19:48:02.187619",
+        "window_end": "2026-12-11T23:48:02.187619",
+        "evidence": {
+          "amounts": [
+            2900.0,
+            2900.0,
+            2900.0,
+            2900.0,
+            2900.0
+          ],
+          "ids": [
+            "TX-STRUCT-04",
+            "TX-STRUCT-03",
+            "TX-STRUCT-02",
+            "TX-STRUCT-01",
+            "TX-STRUCT-00"
+          ]
+        }
+      },
+      "transaction_id": "TX-STRUCT-03"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 2
+      },
+      "transaction_id": "TX-STRUCT-03"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-STRUCT-03"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-STRUCT-03"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-STRUCT-02"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-STRUCT-02"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-STRUCT-02"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-STRUCT-02"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 15,
+        "amount": 2900.0
+      },
+      "transaction_id": "TX-STRUCT-02"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-STRUCT-02"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-STRUCT-02"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "EWALLET-STRUCT-01",
+        "threshold": 3000,
+        "txn_count": 5,
+        "aggregate": 14500.0,
+        "window_start": "2026-12-11T19:48:02.187619",
+        "window_end": "2026-12-11T23:48:02.187619",
+        "evidence": {
+          "amounts": [
+            2900.0,
+            2900.0,
+            2900.0,
+            2900.0,
+            2900.0
+          ],
+          "ids": [
+            "TX-STRUCT-04",
+            "TX-STRUCT-03",
+            "TX-STRUCT-02",
+            "TX-STRUCT-01",
+            "TX-STRUCT-00"
+          ]
+        }
+      },
+      "transaction_id": "TX-STRUCT-02"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 2
+      },
+      "transaction_id": "TX-STRUCT-02"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-STRUCT-02"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-STRUCT-02"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-MULE-OUT-05"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-MULE-OUT-05"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-MULE-OUT-05"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-MULE-OUT-05"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 16,
+        "amount": 1000.0
+      },
+      "transaction_id": "TX-MULE-OUT-05"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-MULE-OUT-05"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "EWALLET-MULE-01",
+        "fan_in": 8,
+        "fan_out": 1,
+        "avg_hold_hours": 2.67,
+        "txn_count_24h": 14,
+        "round_amount_ratio": 1.0,
+        "mule_score": 0.65
+      },
+      "transaction_id": "TX-MULE-OUT-05"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-MULE-OUT-05"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-MULE-OUT-05"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-MULE-OUT-05"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-MULE-OUT-05"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-MULE-OUT-04"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-MULE-OUT-04"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-MULE-OUT-04"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-MULE-OUT-04"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 17,
+        "amount": 1000.0
+      },
+      "transaction_id": "TX-MULE-OUT-04"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-MULE-OUT-04"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "EWALLET-MULE-01",
+        "fan_in": 8,
+        "fan_out": 1,
+        "avg_hold_hours": 2.67,
+        "txn_count_24h": 14,
+        "round_amount_ratio": 1.0,
+        "mule_score": 0.65
+      },
+      "transaction_id": "TX-MULE-OUT-04"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-MULE-OUT-04"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-MULE-OUT-04"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-MULE-OUT-04"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-MULE-OUT-04"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-MULE-OUT-03"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-MULE-OUT-03"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-MULE-OUT-03"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-MULE-OUT-03"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 18,
+        "amount": 1000.0
+      },
+      "transaction_id": "TX-MULE-OUT-03"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-MULE-OUT-03"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "EWALLET-MULE-01",
+        "fan_in": 8,
+        "fan_out": 1,
+        "avg_hold_hours": 2.67,
+        "txn_count_24h": 14,
+        "round_amount_ratio": 1.0,
+        "mule_score": 0.65
+      },
+      "transaction_id": "TX-MULE-OUT-03"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-MULE-OUT-03"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-MULE-OUT-03"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-MULE-OUT-03"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-MULE-OUT-03"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-STRUCT-01"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-STRUCT-01"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-STRUCT-01"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-STRUCT-01"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 19,
+        "amount": 2900.0
+      },
+      "transaction_id": "TX-STRUCT-01"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-STRUCT-01"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-STRUCT-01"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "EWALLET-STRUCT-01",
+        "threshold": 3000,
+        "txn_count": 5,
+        "aggregate": 14500.0,
+        "window_start": "2026-12-11T19:48:02.187619",
+        "window_end": "2026-12-11T23:48:02.187619",
+        "evidence": {
+          "amounts": [
+            2900.0,
+            2900.0,
+            2900.0,
+            2900.0,
+            2900.0
+          ],
+          "ids": [
+            "TX-STRUCT-04",
+            "TX-STRUCT-03",
+            "TX-STRUCT-02",
+            "TX-STRUCT-01",
+            "TX-STRUCT-00"
+          ]
+        }
+      },
+      "transaction_id": "TX-STRUCT-01"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 2
+      },
+      "transaction_id": "TX-STRUCT-01"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-STRUCT-01"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-STRUCT-01"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-MULE-OUT-02"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-MULE-OUT-02"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-MULE-OUT-02"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-MULE-OUT-02"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 20,
+        "amount": 1000.0
+      },
+      "transaction_id": "TX-MULE-OUT-02"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-MULE-OUT-02"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "EWALLET-MULE-01",
+        "fan_in": 8,
+        "fan_out": 1,
+        "avg_hold_hours": 2.67,
+        "txn_count_24h": 14,
+        "round_amount_ratio": 1.0,
+        "mule_score": 0.65
+      },
+      "transaction_id": "TX-MULE-OUT-02"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-MULE-OUT-02"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-MULE-OUT-02"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-MULE-OUT-02"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-MULE-OUT-02"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-MULE-OUT-01"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-MULE-OUT-01"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-MULE-OUT-01"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-MULE-OUT-01"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 21,
+        "amount": 1000.0
+      },
+      "transaction_id": "TX-MULE-OUT-01"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-MULE-OUT-01"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "EWALLET-MULE-01",
+        "fan_in": 8,
+        "fan_out": 1,
+        "avg_hold_hours": 2.67,
+        "txn_count_24h": 14,
+        "round_amount_ratio": 1.0,
+        "mule_score": 0.65
+      },
+      "transaction_id": "TX-MULE-OUT-01"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-MULE-OUT-01"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-MULE-OUT-01"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-MULE-OUT-01"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-MULE-OUT-01"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-MULE-OUT-00"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-MULE-OUT-00"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-MULE-OUT-00"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-MULE-OUT-00"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 22,
+        "amount": 1000.0
+      },
+      "transaction_id": "TX-MULE-OUT-00"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-MULE-OUT-00"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "EWALLET-MULE-01",
+        "fan_in": 8,
+        "fan_out": 1,
+        "avg_hold_hours": 2.67,
+        "txn_count_24h": 14,
+        "round_amount_ratio": 1.0,
+        "mule_score": 0.65
+      },
+      "transaction_id": "TX-MULE-OUT-00"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-MULE-OUT-00"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 1
+      },
+      "transaction_id": "TX-MULE-OUT-00"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-MULE-OUT-00"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-MULE-OUT-00"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination": "C-GAMB-001",
+        "reason": "suspected gambling link"
+      },
+      "transaction_id": "TX-STRUCT-00"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": "gaming",
+        "payment_purpose": "top up"
+      },
+      "transaction_id": "TX-STRUCT-00"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "NO_FINDING",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": false
+      },
+      "transaction_id": "TX-STRUCT-00"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "top up",
+        "source_suspected": false
+      },
+      "transaction_id": "TX-STRUCT-00"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "destination_account": "C-GAMB-001",
+        "recent_count": 23,
+        "amount": 2900.0
+      },
+      "transaction_id": "TX-STRUCT-00"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-STRUCT-00"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-STRUCT-00"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "EWALLET-STRUCT-01",
+        "threshold": 3000,
+        "txn_count": 5,
+        "aggregate": 14500.0,
+        "window_start": "2026-12-11T19:48:02.187619",
+        "window_end": "2026-12-11T23:48:02.187619",
+        "evidence": {
+          "amounts": [
+            2900.0,
+            2900.0,
+            2900.0,
+            2900.0,
+            2900.0
+          ],
+          "ids": [
+            "TX-STRUCT-04",
+            "TX-STRUCT-03",
+            "TX-STRUCT-02",
+            "TX-STRUCT-01",
+            "TX-STRUCT-00"
+          ]
+        }
+      },
+      "transaction_id": "TX-STRUCT-00"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "mismatch": true,
+        "not_in_merchant_registry": false,
+        "hit_count": 2
+      },
+      "transaction_id": "TX-STRUCT-00"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-STRUCT-00"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-STRUCT-00"
+    },
+    {
+      "rule_id": "AML-001",
+      "status": "NO_FINDING",
+      "evidence": {
+        "destination": "EWALLET-SHELL-01"
+      },
+      "transaction_id": "TX-LAYER-00"
+    },
+    {
+      "rule_id": "AML-002",
+      "status": "NO_FINDING",
+      "evidence": {
+        "declared_business": null,
+        "payment_purpose": "invoice"
+      },
+      "transaction_id": "TX-LAYER-00"
+    },
+    {
+      "rule_id": "AML-003",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "owner_id": "OWNER-9",
+        "shared_with_suspected": true
+      },
+      "transaction_id": "TX-LAYER-00"
+    },
+    {
+      "rule_id": "AML-004",
+      "status": "NO_FINDING",
+      "evidence": {
+        "purpose": "invoice",
+        "source_suspected": true
+      },
+      "transaction_id": "TX-LAYER-00"
+    },
+    {
+      "rule_id": "AML-005",
+      "status": "NO_FINDING",
+      "evidence": {
+        "destination_account": "EWALLET-SHELL-01",
+        "recent_count": 1,
+        "amount": 3000.0
+      },
+      "transaction_id": "TX-LAYER-00"
+    },
+    {
+      "rule_id": "AML-006",
+      "status": "NO_FINDING",
+      "evidence": {
+        "missing_fields": []
+      },
+      "transaction_id": "TX-LAYER-00"
+    },
+    {
+      "rule_id": "AML-007",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "account_id": "C-GAMB-001",
+        "fan_in": 5,
+        "fan_out": 2,
+        "avg_hold_hours": 4.0,
+        "txn_count_24h": 28,
+        "round_amount_ratio": 0.571,
+        "mule_score": 0.75
+      },
+      "transaction_id": "TX-LAYER-00"
+    },
+    {
+      "rule_id": "AML-008",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-LAYER-00"
+    },
+    {
+      "rule_id": "AML-009",
+      "status": "NO_FINDING",
+      "evidence": {
+        "mismatch": false,
+        "not_in_merchant_registry": false,
+        "hit_count": 0
+      },
+      "transaction_id": "TX-LAYER-00"
+    },
+    {
+      "rule_id": "AML-010",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "path": [
+          "EWALLET-STRUCT-01",
+          "C-GAMB-001",
+          "EWALLET-SHELL-01"
+        ],
+        "amount": 2900.0,
+        "duration_hours": 0.0,
+        "hops": 2
+      },
+      "transaction_id": "TX-LAYER-00"
+    },
+    {
+      "rule_id": "AML-011",
+      "status": "NO_FINDING",
+      "evidence": {},
+      "transaction_id": "TX-LAYER-00"
+    }
+  ],
+  "disclaimer": "This draft is for compliance review only. It is not a legal determination of guilt or wrongdoing."
+}

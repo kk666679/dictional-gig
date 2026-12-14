@@ -1,0 +1,15 @@
+INFO:     127.0.0.1:65486 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65181 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65194 - "GET / HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:65195 - "GET / HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:65194 - "GET /ui/ HTTP/1.1" 302 Found
+INFO:     127.0.0.1:65195 - "GET /ui/ HTTP/1.1" 302 Found
+INFO:     127.0.0.1:65194 - "GET /legacy?next=/ui/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65195 - "GET /legacy?next=/ui/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53622 - "GET /ui/ HTTP/1.1" 302 Found
+INFO:     127.0.0.1:53621 - "GET /dashboard HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:53623 - "GET / HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:53632 - "GET /ui/ HTTP/1.1" 302 Found
+INFO:     127.0.0.1:52183 - "GET / HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:52182 - "GET /dashboard HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:52181 - "GET /legacy HTTP/1.1" 200 OK

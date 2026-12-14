@@ -1,0 +1,202 @@
+<?xml version='1.0' encoding='utf-8'?>
+<gexf xmlns="http://www.gexf.net/1.2draft" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.gexf.net/1.2draft http://www.gexf.net/1.2draft/gexf.xsd" version="1.2">
+  <meta lastmodifieddate="2026-12-13">
+    <creator>NetworkX 3.7</creator>
+  </meta>
+  <graph defaultedgetype="directed" mode="static" name="">
+    <attributes mode="static" class="edge">
+      <attribute id="0" title="amount" type="double" />
+      <attribute id="1" title="currency" type="string" />
+      <attribute id="2" title="txn" type="string" />
+    </attributes>
+    <nodes>
+      <node id="EWALLET-0" label="EWALLET-0" />
+      <node id="C-GAMB-001" label="C-GAMB-001" />
+      <node id="EWALLET-1" label="EWALLET-1" />
+      <node id="EWALLET-2" label="EWALLET-2" />
+      <node id="C-ECOM-002" label="C-ECOM-002" />
+      <node id="EWALLET-H0" label="EWALLET-H0" />
+      <node id="C-ECOM-003" label="C-ECOM-003" />
+      <node id="EWALLET-H3" label="EWALLET-H3" />
+      <node id="EWALLET-H1" label="EWALLET-H1" />
+      <node id="EWALLET-H4" label="EWALLET-H4" />
+      <node id="EWALLET-H2" label="EWALLET-H2" />
+      <node id="EWALLET-RANDOM-0" label="EWALLET-RANDOM-0" />
+      <node id="EWALLET-MULE-01" label="EWALLET-MULE-01" />
+      <node id="EWALLET-RANDOM-1" label="EWALLET-RANDOM-1" />
+      <node id="EWALLET-RANDOM-2" label="EWALLET-RANDOM-2" />
+      <node id="EWALLET-RANDOM-3" label="EWALLET-RANDOM-3" />
+      <node id="EWALLET-RANDOM-4" label="EWALLET-RANDOM-4" />
+      <node id="EWALLET-RANDOM-5" label="EWALLET-RANDOM-5" />
+      <node id="EWALLET-RANDOM-6" label="EWALLET-RANDOM-6" />
+      <node id="EWALLET-RANDOM-7" label="EWALLET-RANDOM-7" />
+      <node id="EWALLET-STRUCT-01" label="EWALLET-STRUCT-01" />
+      <node id="EWALLET-SHELL-01" label="EWALLET-SHELL-01" />
+      <node id="EWALLET-EXIT" label="EWALLET-EXIT" />
+      <node id="PSP-AGGREGATOR-01" label="PSP-AGGREGATOR-01" />
+    </nodes>
+    <edges>
+      <edge source="EWALLET-0" target="C-GAMB-001" id="0">
+        <attvalues>
+          <attvalue for="0" value="550.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-SUSP-009" />
+        </attvalues>
+      </edge>
+      <edge source="C-GAMB-001" target="C-ECOM-002" id="1">
+        <attvalues>
+          <attvalue for="0" value="1200.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-FLOW-003" />
+        </attvalues>
+      </edge>
+      <edge source="C-GAMB-001" target="EWALLET-SHELL-01" id="2">
+        <attvalues>
+          <attvalue for="0" value="3000.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-LAYER-00" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-1" target="C-GAMB-001" id="3">
+        <attvalues>
+          <attvalue for="0" value="550.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-SUSP-010" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-2" target="C-GAMB-001" id="4">
+        <attvalues>
+          <attvalue for="0" value="550.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-SUSP-011" />
+        </attvalues>
+      </edge>
+      <edge source="C-ECOM-002" target="EWALLET-EXIT" id="5">
+        <attvalues>
+          <attvalue for="0" value="3000.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-LAYER-02" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-H0" target="C-ECOM-003" id="6">
+        <attvalues>
+          <attvalue for="0" value="197.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-HIST-01-15" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-H3" target="C-ECOM-003" id="7">
+        <attvalues>
+          <attvalue for="0" value="61.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-HIST-01-18" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-H1" target="C-ECOM-003" id="8">
+        <attvalues>
+          <attvalue for="0" value="152.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-HIST-01-21" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-H4" target="C-ECOM-003" id="9">
+        <attvalues>
+          <attvalue for="0" value="87.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-HIST-01-09" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-H2" target="C-ECOM-003" id="10">
+        <attvalues>
+          <attvalue for="0" value="142.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-HIST-01-12" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-RANDOM-0" target="EWALLET-MULE-01" id="11">
+        <attvalues>
+          <attvalue for="0" value="500.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-MULE-IN-00" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-MULE-01" target="C-GAMB-001" id="12">
+        <attvalues>
+          <attvalue for="0" value="1000.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-MULE-OUT-05" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-RANDOM-1" target="EWALLET-MULE-01" id="13">
+        <attvalues>
+          <attvalue for="0" value="1000.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-MULE-IN-01" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-RANDOM-2" target="EWALLET-MULE-01" id="14">
+        <attvalues>
+          <attvalue for="0" value="1500.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-MULE-IN-02" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-RANDOM-3" target="EWALLET-MULE-01" id="15">
+        <attvalues>
+          <attvalue for="0" value="500.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-MULE-IN-03" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-RANDOM-4" target="EWALLET-MULE-01" id="16">
+        <attvalues>
+          <attvalue for="0" value="1000.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-MULE-IN-04" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-RANDOM-5" target="EWALLET-MULE-01" id="17">
+        <attvalues>
+          <attvalue for="0" value="1500.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-MULE-IN-05" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-RANDOM-6" target="EWALLET-MULE-01" id="18">
+        <attvalues>
+          <attvalue for="0" value="500.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-MULE-IN-06" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-RANDOM-7" target="EWALLET-MULE-01" id="19">
+        <attvalues>
+          <attvalue for="0" value="1000.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-MULE-IN-07" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-STRUCT-01" target="C-GAMB-001" id="20">
+        <attvalues>
+          <attvalue for="0" value="2900.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-STRUCT-04" />
+        </attvalues>
+      </edge>
+      <edge source="EWALLET-SHELL-01" target="C-ECOM-002" id="21">
+        <attvalues>
+          <attvalue for="0" value="3000.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-LAYER-01" />
+        </attvalues>
+      </edge>
+      <edge source="PSP-AGGREGATOR-01" target="C-ECOM-002" id="22">
+        <attvalues>
+          <attvalue for="0" value="50000.0" />
+          <attvalue for="1" value="MYR" />
+          <attvalue for="2" value="TX-PSP-02" />
+        </attvalues>
+      </edge>
+    </edges>
+  </graph>
+</gexf>

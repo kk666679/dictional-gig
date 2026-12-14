@@ -1,0 +1,100 @@
+INFO:     127.0.0.1:61704 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59147 - "POST /auth/bootstrap HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59177 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59201 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59203 - "GET /api/dashboard/summary HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59204 - "GET /auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59205 - "GET /auth/users HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59206 - "GET /api/dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59207 - "GET /api/dashboard/trends?days=7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59208 - "GET /api/dashboard/risk-distribution HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59209 - "GET /api/dashboard/top-entities?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59210 - "GET /api/dashboard/recent-alerts?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59211 - "GET /api/dashboard/flow-graph HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59212 - "GET /api/dashboard/flow-graph/export?format=graphml HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:59213 - "GET /api/dashboard/insights HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59214 - "GET /api/dashboard/mule-map?limit=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59215 - "GET /api/dashboard/structuring-timeline HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59216 - "GET /api/dashboard/str-funnel HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59217 - "GET /api/dashboard/edd-summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59218 - "GET /api/dashboard/entity/C-GAMB-001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59219 - "GET /api/dashboard/entity/C-GAMB-001/export.csv HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59220 - "GET /transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59221 - "GET /alerts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59222 - "GET /investigations HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59223 - "GET /investigations/CASE-20261211234814-MB-001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59224 - "GET /investigations/CASE-20261211234814-MB-001/str HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59225 - "GET /investigations/CASE-20261211234814-MB-001/audit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59226 - "GET /investigations/CASE-20261211234814-MB-001/export.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59227 - "GET /rules HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59228 - "GET /graph/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59229 - "GET /exports/audit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59230 - "GET /exports/case/CASE-20261211234814-MB-001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59231 - "GET /mcp/status HTTP/1.1" 200 OK
+Pipeline complete. Entities scored: 11. Report dir: data\reports
+INFO:     127.0.0.1:59232 - "POST /jobs/run-pipeline HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59233 - "GET /evidence/status/pgai HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59234 - "GET /evidence/CASE-20261211234814-MB-001/search?q=invoice&k=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59235 - "GET /rag/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59236 - "GET /agents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59237 - "GET /agents/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59238 - "GET /agents/skills HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59239 - "GET /scans/status HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59240 - "GET /str-tracking/status HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59241 - "GET /edd/status HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59242 - "GET /intelligence/status HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59243 - "GET /audit/status HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59244 - "GET /evaluation/status HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59245 - "GET /assistant/status HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59246 - "GET /minimax-h3/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59247 - "GET /api/dashboard/stream HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54755 - "GET /api/scans/mule HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54756 - "GET /api/scans/structuring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54757 - "GET /api/scans/layering?max_hops=4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54758 - "GET /api/str/funnel HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54759 - "GET /api/str HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54760 - "GET /api/edd HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54761 - "GET /api/intelligence?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54762 - "GET /api/intelligence/config/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54763 - "GET /api/audit?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54764 - "GET /api/assistant/context HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54765 - "GET /evaluation/datasets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54766 - "POST /alerts/104/triage HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:54767 - "POST /api/assistant/ask HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:54768 - "POST /rag/query HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:54769 - "POST /agents/run/triage_agent HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:54770 - "PATCH /rules/AML-001 HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:54771 - "POST /jobs/run-pipeline HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54772 - "POST /investigations/CASE-20261211234814-OM-002/close HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65397 - "POST /alerts/3090/triage HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65398 - "POST /api/assistant/ask HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65399 - "POST /rag/query HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65400 - "POST /agents/run/triage_agent HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65401 - "PATCH /rules/AML-001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65402 - "POST /investigations/CASE-20261213054324-OM-002/close HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65403 - "GET /investigations/CASE-20261213054324-OM-002/str HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65404 - "POST /auth/logout HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65405 - "GET /auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57609 - "HEAD / HTTP/1.1" 405 Method Not Allowed
+INFO:     127.0.0.1:57608 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57610 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56206 - "POST /auth/login HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:56207 - "PATCH /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56208 - "PATCH /investigations/CASE-20261213054324-MB-001/str HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56209 - "POST /jobs/generate-str?case_id=CASE-20261213054324-MB-001&entity_id=C-GAMB-001 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56210 - "POST /rag/ingest/text HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56211 - "POST /rag/query HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56212 - "POST /agents/run HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56213 - "GET /evaluation/metrics/agent_smoke.json HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56214 - "POST /minimax-h3/prompt/build HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56215 - "POST /minimax-h3/request/build HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56216 - "GET /api/intelligence/C-GAMB-001 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56217 - "POST /api/intelligence/pii/scan HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56218 - "POST /api/intelligence/llm/complete HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56219 - "POST /api/str/draft HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56220 - "GET /api/str HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56221 - "POST /api/edd/request HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56222 - "GET /api/edd HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56223 - "GET /api/audit?limit=3 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57893 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57894 - "GET /auth/me HTTP/1.1" 200 OK

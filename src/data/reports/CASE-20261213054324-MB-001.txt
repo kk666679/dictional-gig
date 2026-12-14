@@ -1,0 +1,17 @@
+STR DRAFT - CASE-20261213054324-MB-001
+Entity: C-GAMB-001
+Classification: HIGH (score 1.0)
+Generated: 2026-12-13T07:19:48.379493+00:00
+
+Why flagged:
+- AML-001 weight=0.3: {'destination': 'C-GAMB-001', 'reason': 'suspected gambling link'}
+- AML-002 weight=0.2: {'declared_business': 'gaming', 'payment_purpose': 'invoice'}
+- AML-007 weight=0.2: {'account_id': 'C-GAMB-001', 'fan_in': 5, 'fan_out': 2, 'avg_hold_hours': 4.0, 'txn_count_24h': 28, 'round_amount_ratio': 0.571, 'mule_score': 0.75}
+- AML-010 weight=0.2: {'path': ['EWALLET-STRUCT-01', 'C-GAMB-001', 'EWALLET-SHELL-01'], 'amount': 2900.0, 'duration_hours': 0.0, 'hops': 2}
+- AML-006 weight=0.1: {'missing_fields': ['transaction_reference']}
+- AML-005 weight=0.15: {'destination_account': 'C-GAMB-001', 'recent_count': 10, 'amount': 550.0}
+- AML-008 weight=0.15: {'account_id': 'EWALLET-STRUCT-01', 'threshold': 3000, 'txn_count': 5, 'aggregate': 14500.0, 'window_start': '2026-12-11T19:48:02.187619', 'window_end': '2026-12-11T23:48:02.187619', 'evidence': {'amounts': [2900.0, 2900.0, 2900.0, 2900.0, 2900.0], 'ids': ['TX-STRUCT-04', 'TX-STRUCT-03', 'TX-STRUCT-02', 'TX-STRUCT-01', 'TX-STRUCT-00']}}
+- AML-009 weight=0.15: {'mismatch': True, 'not_in_merchant_registry': False, 'hit_count': 2}
+- AML-003 weight=0.15: {'owner_id': 'OWNER-9', 'shared_with_suspected': True}
+
+Disclaimer: This draft is for compliance review only. It is not a legal determination of guilt or wrongdoing.
