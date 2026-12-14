@@ -1,5 +1,6 @@
 # Python
-__pycache__/
+
+pycache/
 *.py[cod]
 *.egg-info/
 .venv/
@@ -10,31 +11,64 @@ venv/
 .coverage
 htmlcov/
 
-# Local env/data
+# Environment and secrets
+
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Database
+
 *.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Local runtime data
+
 data/aml.db
-data/reports/*.json
-data/reports/*.txt
-data/reports/*.pdf
-data/reports/*.graphml
+data/reports/.json
+data/reports/.txt
+data/reports/.pdf
+data/reports/.graphml
 data/reports/*.gexf
 data/reports/audit_export.jsonl
 data/evidence_uploads/
 evaluation/reports/
 
+# Application logs
+
+.log
+src/data/uvicorn_.out.log
+src/data/uvicorn_*.err.log
+
+# Local authentication/debug files
+
+src/data/cookies.txt
+src/data/curl_*.ps1
+
+# Backups
+
+backup/ **/backup/
+
 # OS/editor
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
 
-# Node (if any)
-node_modules/
-.vercel
+.DS_Store Thumbs.db .idea/ .vscode/
 
-# Node / Prisma
+# Node
+
 node_modules/
 .npm-cache/
-package-lock.json
+.vercel/
+dist/
+src/aml_engine/frontend/dist/
 
+# Preserve frontend dependency lockfiles
+# Do not ignore package-lock.json
+# MiniMax-H3
+
+MiniMax-H3/*
+node_modules

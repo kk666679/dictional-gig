@@ -68,7 +68,7 @@ The repository ships with:
 - A **FastAPI** service exposing the detection, investigation, and reporting
   pipeline as HTTP endpoints.
 - A **PostgreSQL** schema (with **pgvector** for evidence retrieval).
-- A **rule-based detection engine** (`AML-001` → `AML-006`).
+- A **rule-based detection engine** (`AML-001` → `AML-011`).
 - A **weighted, explainable risk scorer**.
 - A **NetworkX** fund-flow graph.
 - A **Celery + Redis** worker tier.
@@ -115,7 +115,7 @@ This repository addresses both failure modes:
 | **Rule-based first, ML later** | Deterministic detectors that compliance officers can read. |
 | **Modular monolith** | Layered by domain, not by framework — easier to evolve. |
 | **Graph-native** | Accounts, merchants, and owners are nodes; fund flows are edges. |
-| **Config-driven** | Rules, weights, and thresholds live in `configs/*.yaml`. |
+| **Config-driven** | Rules, weights, and thresholds live in `src/configs/*.yaml` (or `AML_CONFIG_DIR`). |
 
 ---
 
@@ -133,7 +133,7 @@ This repository addresses both failure modes:
 - **Flow summary** per account, with inflow/outflow totals.
 
 ### Detection
-- 6 rules (`AML-001` → `AML-006`), each returning one of:
+- 11 rules (`AML-001` → `AML-011`), each returning one of:
   - `REVIEW_REQUIRED`
   - `NO_FINDING`
   - `INSUFFICIENT_DATA`
@@ -209,18 +209,31 @@ Each layer is a Python package under `src/aml_engine/` (plus optional blueprint 
 | Ingestion | `ingestion/` | Load raw records from sources |
 | Validation | `validation/` | Pydantic schema + normalization |
 | Entities | `entities/` | Domain dataclasses |
-| Analysis | `analysis/` | Graph, entity resolution, flow |
-| Detection | `detection/` | Rule engine + individual rules |
-| Risk | `risk/` | Weighted, explainable scoring |
+| Analysis | `analysis/` | Graph, entity resolution, flow, mule/structuring/layering scans |
+| Detection | `detection/` | Rule engine + AML-001..AML-011 |
+| Risk | `risk/` | Weighted, explainable scoring + combination bonuses |
 | Investigation | `investigation/` | Case lifecycle + audit |
-| Reporting | `reporting/` | STR draft generation |
+| Reporting | `reporting/` | STR draft generation (JSON/text/PDF) |
+| STR tracking | `str_tracking/` | STR filing lifecycle + funnel |
+| EDD | `edd/` | Enhanced due diligence requests |
+| Intelligence | `intelligence/` | Regulator/industry intelligence endpoints |
+| Graph | `graph/` | Knowledge graph substrate (Layer 0) |
+| RAG | `rag/` | Ingest/chunk/embed/index/retrieve/rerank/answer |
+| Agents | `agents/` | Role agents + supervisor orchestrator |
+| Agentic | `agentic/` | Primitives, policy, enforcement |
+| Orchestration | `orchestration/` | Role cards + plan contracts |
+| Evaluation | `evaluation/` | Datasets + deterministic runner |
+| Harness | `harness/` | Guardrails, tool gating |
+| Services | `services/` | Shared application services |
 | Persistence | `database/` | SQLAlchemy models + repositories |
-| Retrieval | `retrieval/` | pgvector embedding + search |
-| Security | `security/` | JWT + bcrypt |
-| Observability | `observability/` | Prometheus middleware |
-| API | `api/` | FastAPI routes + static dashboard |
+| Retrieval | `retrieval/` | Embedding + vector search |
+| Security | `security/` | JWT + bcrypt + PII |
+| Observability | `observability/` | Prometheus middleware + agent actions |
+| API | `api/` | FastAPI routes + dashboard mount |
 | Workers | `workers/` | Celery tasks |
-| MCP | `mcp_server/` | FastMCP tools |
+| MCP | `mcp_server/` | FastMCP tools/resources/prompts |
+| Frontend | `src/aml_engine/frontend/` | React investigation workbench |
+| Notifications | `notifications/` | Webhook/Slack/Teams alerts |
 
 ---
 
@@ -250,153 +263,77 @@ Each layer is a Python package under `src/aml_engine/` (plus optional blueprint 
 
 ```text
 aml-transaction-intelligence/
-├── README.md                         ← you are here
+├── README.md
 ├── pyproject.toml
+├── package.json
 ├── .env.example
 ├── Dockerfile
 ├── docker-compose.yml
 ├── alembic.ini
-├── alembic/
-│   ├── env.py
-│   └── versions/0001_initial.py
+├── vercel.json
 │
-├── configs/
-│   ├── settings.yaml                 # app, detection, reporting config
-│   ├── risk_weights.yaml             # AML rule weights + thresholds
-│   └── detection_rules.yaml          # per-rule enable/disable
-│
-├── data/
-│   ├── raw/                          # source CSVs (gitignored)
-│   ├── processed/                    # normalized outputs
-│   ├── reference/                    # company / merchant registry
-│   └── reports/                      # STR drafts (JSON / text)
-│
-├── src/aml_engine/
-│   ├── __init__.py
-│   ├── core/
-│   │   ├── config.py                 # AppConfig + Runtime settings
-│   │   ├── exceptions.py
-│   │   └── logging.py                # structlog config
+├── src/
+│   ├── aml_engine/                 # main Python package
+│   │   ├── __init__.py
+│   │   ├── core/                   # config, exceptions, logging
+│   │   ├── entities/               # Transaction, Company dataclasses
+│   │   ├── ingestion/              # loaders + document extraction
+│   │   ├── validation/             # Pydantic schema + validator
+│   │   ├── analysis/               # flow, entity resolution, mule/structuring/layering
+│   │   ├── detection/              # AML-001..AML-011 + engine
+│   │   ├── risk/                   # scoring + classification
+│   │   ├── investigation/          # case manager
+│   │   ├── reporting/              # STR generator (JSON/text/PDF)
+│   │   ├── str_tracking/           # STR filing lifecycle
+│   │   ├── edd/                    # enhanced due diligence
+│   │   ├── intelligence/           # regulator/industry intelligence
+│   │   ├── graph/                  # knowledge graph substrate (Layer 0)
+│   │   ├── rag/                    # RAG pipeline
+│   │   ├── agents/                 # role agents + supervisor
+│   │   ├── agentic/                # primitives, policy, enforcement
+│   │   ├── orchestration/          # role cards + plan contracts
+│   │   ├── evaluation/             # eval runner
+│   │   ├── harness/                # guardrails, tool gating
+│   │   ├── services/               # shared services
+│   │   ├── database/               # ORM, connection, vector models, repos
+│   │   ├── retrieval/              # embedder + search
+│   │   ├── security/               # auth + PII
+│   │   ├── observability/          # metrics + agent actions
+│   │   ├── cache/                  # redis cache
+│   │   ├── integrations/           # S3
+│   │   ├── notifications/          # webhook/Slack/Teams
+│   │   ├── workers/                # Celery tasks
+│   │   ├── mcp_server/             # FastMCP server
+│   │   ├── security/              # Auth, RBAC, audit, PII
+│   │   └── api/                    # FastAPI app, routes, schemas, static
 │   │
-│   ├── entities/
-│   │   ├── transaction.py            # Transaction dataclass
-│   │   └── company.py                # Company dataclass
-│   │
-│   ├── ingestion/
-│   │   ├── base.py
-│   │   ├── ewallet_loader.py
-│   │   ├── ecommerce_loader.py
-│   │   └── documents.py              # PDF / DOCX / HTML extraction
-│   │
-│   ├── validation/
-│   │   ├── schema.py                 # Pydantic TransactionSchema
-│   │   └── validator.py              # validate_and_build()
-│   │
-│   ├── analysis/
-│   │   ├── transaction_flow.py
-│   │   └── entity_resolution.py
-│   │
-│   ├── detection/
-│   │   ├── base_rule.py
-│   │   ├── gambling_indicators.py    # AML-001
-│   │   ├── merchant_mismatch.py      # AML-002
-│   │   ├── ownership_link.py         # AML-003
-│   │   ├── purpose_consistency.py    # AML-004
-│   │   ├── unusual_activity.py       # AML-005
-│   │   ├── documentation_completeness.py  # AML-006
-│   │   └── engine.py
-│   │
-│   ├── risk/
-│   │   ├── scoring.py                # AMLRiskScorer
-│   │   └── classification.py
-│   │
-│   ├── investigation/
-│   │   └── case_manager.py
-│   │
-│   ├── reporting/
-│   │   └── str_generator.py
-│   │
-│   ├── database/
-│   │   ├── models.py                 # SQLAlchemy ORM
-│   │   ├── connection.py             # sync engine + session
-│   │   ├── async_connection.py       # async engine (asyncpg)
-│   │   ├── vector_models.py          # pgvector EvidenceEmbedding
-│   │   ├── repositories.py
-│   │   └── init.py
-│   │
-│   ├── retrieval/
-│   │   ├── embedder.py               # deterministic + pluggable
-│   │   └── service.py                # index + search
-│   │
-│   ├── security/
-│   │   ├── auth.py                   # bcrypt + JWT
-│   │   └── models.py                 # UserModel
-│   │
-│   ├── observability/
-│   │   └── metrics.py                # Prometheus middleware
-│   │
-│   ├── cache/
-│   │   └── redis_cache.py
-│   │
-│   ├── integrations/
-│   │   └── s3.py                     # feature-gated aioboto3
-│   │
-│   ├── workers/
-│   │   ├── celery_app.py
-│   │   └── tasks.py
-│   │
-│   ├── mcp_server/
-│   │   └── server.py                 # FastMCP tools
-│   │
-│   └── api/
-│       ├── main.py
-│       ├── dependencies.py
-│       ├── routes/
-│       │   ├── health.py
-│       │   ├── auth.py
-│       │   ├── transactions.py
-│       │   ├── alerts.py
-│       │   ├── investigations.py
-│       │   ├── evidence.py
-│       │   ├── jobs.py
-│       │   └── dashboard.py
-│       ├── schemas/
-│       │   ├── transaction.py
-│       │   ├── finding.py
-│       │   └── case.py
-│       └── static/
-│           ├── index.html
-│           ├── styles.css
-│           └── app.js
+│   ├── configs/                    # settings.yaml, risk_weights.yaml, detection_rules.yaml
+│   ├── api/                        # Vercel serverless entrypoint
+│   ├── evaluation/                 # eval datasets
+│   ├── skills/                     # skill packages
+│   ├── alembic/                    # migrations
+│   └── data/                       # runtime data/reports
 │
 ├── scripts/
-│   ├── seed.py                       # deterministic demo data
-│   └── run_pipeline.py               # end-to-end pipeline
+│   ├── seed.py
+│   └── run_pipeline.py
+│
+├── src/aml_engine/frontend/        # React/Vite workbench (optional)
+├── prisma/                         # Prisma schema tooling
 │
 ├── tests/
 │   ├── conftest.py
 │   ├── unit/
-│   │   ├── test_validation.py
-│   │   ├── test_rules.py
-│   │   ├── test_risk.py
-│   │   ├── test_flow.py
-│   │   ├── test_entity_resolution.py
-│   │   ├── test_auth.py
-│   │   ├── test_embedder.py
-│   │   └── test_documents.py
-│   ├── integration/
-│   │   ├── test_pipeline.py
-│   │   ├── test_api.py
-│   │   ├── test_api_auth.py
-│   │   └── test_dashboard.py
-│   └── functional/
-│       └── test_scenarios.py
+│   └── integration/
 │
 └── docs/
     ├── architecture.md
     ├── detection_rules.md
-    └── investigation_workflow.md
+    ├── agentic_platform.md
+    ├── operations.md
+    └── blueprint/
 ```
+
 
 ---
 
@@ -463,7 +400,7 @@ Copy `.env.example` → `.env` and adjust.
 | `AML_S3_REGION` | `ap-southeast-1` | S3 region |
 | `AML_CONFIG_DIR` | `configs` | Override config directory |
 
-### `configs/settings.yaml`
+### `src/configs/settings.yaml`
 
 ```yaml
 app:
@@ -488,7 +425,7 @@ reporting:
   output_dir: "data/reports"
 ```
 
-### `configs/risk_weights.yaml`
+### `src/configs/risk_weights.yaml`
 
 All weights are `0.0 – 1.0`. Weights are additive across distinct rule hits,
 capped at `1.0`. Repeat hits do not compound — this is deliberate, so a single
@@ -502,6 +439,11 @@ factors:
   AML-004: 0.10   # inconsistent payment description
   AML-005: 0.15   # activity anomaly (velocity)
   AML-006: 0.10   # incomplete documentation
+  AML-007: 0.20   # mule account behavior
+  AML-008: 0.15   # structuring
+  AML-009: 0.15   # shell company disguise
+  AML-010: 0.20   # layering chain
+  AML-011: 0.10   # unregulated intermediary
 
 thresholds:
   low: 0.30
@@ -509,7 +451,7 @@ thresholds:
   high: 0.75
 ```
 
-### `configs/detection_rules.yaml`
+### `src/configs/detection_rules.yaml`
 
 ```yaml
 rules:
@@ -969,14 +911,12 @@ Tasks use `tenacity` retries with exponential backoff (`max_retries=3`,
 
 ### Components
 
-- vidence_embeddings stores case evidence chunks (mbedding_json always present; native ector(384) column added when pgvector is available).
-- 
-etrieval/embedder.py provides the default DeterministicEmbedder (hash-based, unit-normalized) and pluggable providers via AML_EMBEDDING_PROVIDER.
-- 
-etrieval/service.py uses native pgvector cosine distance (<=>) on Postgres when the mbedding column exists, and falls back to JSON cosine search on SQLite or when pgvector is unavailable.
-- GET /evidence/status/pgai reports extension/column readiness.
+- `evidence_embeddings` stores case evidence chunks (`embedding_json` always present; a native `vector(384)` column is added when pgvector is available).
+- `retrieval/embedder.py` provides the default `DeterministicEmbedder` (hash-based, unit-normalized) and pluggable providers via `AML_EMBEDDING_PROVIDER`.
+- `retrieval/service.py` uses native pgvector cosine distance (`<=>`) on Postgres when the embedding column exists, and falls back to JSON cosine search on SQLite or when pgvector is unavailable.
+- `GET /evidence/status/pgai` reports extension/column readiness.
 
-**Fallback contract (important):** pgvector/pgai are optional accelerators. If extensions are unavailable (common on local Windows portable Postgres), migrations skip extension/ANN-index creation gracefully and the system stores embeddings as JSON with exact brute-force cosine retrieval. Functionally correct for small corpora; production ANN-index latency/recall characteristics differ.
+**Fallback contract (important):** pgvector/pgai are optional accelerators. If extensions are unavailable (common on local Windows portable Postgres), migrations skip extension/ANN-index creation gracefully and the system stores embeddings as JSON with exact brute-force cosine retrieval. This is functionally correct for small corpora; production ANN-index latency/recall characteristics differ.
 ### Usage
 
 ```bash
@@ -1300,7 +1240,7 @@ export TMPDIR=$PWD/.pytest_tmp && mkdir -p $TMPDIR
 
 ### v0.4 (current — scoped)
 
-- [x] Six detection rules (`AML-001` → `AML-006`)
+- [x] Eleven detection rules (`AML-001` → `AML-011`)
 - [x] Explainable weighted risk scoring
 - [x] FastAPI + dashboard + SSE live alerts
 - [x] pgvector evidence retrieval
@@ -1360,8 +1300,8 @@ python -m compileall src/
    `{"rule_id", "status", "transaction_id", "entity_id", "evidence"}`.
 4. Register in `scripts/run_pipeline.py` and any other caller of
    `DetectionEngine(rules)`.
-5. Add weight to `configs/risk_weights.yaml`.
-6. Add entry to `configs/detection_rules.yaml`.
+5. Add weight to `src/configs/risk_weights.yaml`.
+6. Add entry to `src/configs/detection_rules.yaml`.
 7. Add unit test to `tests/unit/test_rules.py`.
 8. Document in `docs/detection_rules.md`.
 
@@ -1395,29 +1335,3 @@ Contact: *(replace with your compliance/engineering POC)*
 <p align="center">
   <sub>Built with discipline, not hand-waving. Every finding is auditable.</sub>
 </p>
-
-## Agentic AI Platform (Implemented)
-
-This repo now includes a unified, repo-aligned agentic AI layer:
-- **Agentic AI**: role agents + autonomous task execution via orchestrator (src/aml_engine/agents/, /agents/*).
-- **Multi-agent system**: supervisor planning/delegation across triage, graph, RAG, investigation, and reporting agents.
-- **Agent harness**: guardrails, PII-aware LLM gateway, MCP/primitives, action audit logs, config-driven runtime.
-- **Evaluation framework**: datasets + deterministic runner + API + tests (src/aml_engine/evaluation/, valuation/, /evaluation/*).
-- **RAG**: ingest/chunk/embed/index/retrieve/rerank/context/answer (src/aml_engine/rag/, /rag/*).
-
-See docs/agentic_platform.md and skills/ (including malaysian-aml-expert).
-
-## Implementation Notes (Current Workspace)
-
-This workspace includes implementation scaffolding beyond the original scaffold described above:
-- `risk/` scoring + classification modules, `reporting/str_generator.py`, `investigation/case_manager.py`.
-- Retrieval/evidence: `retrieval/embedder.py` (deterministic/openai/sentence-transformers), `retrieval/service.py`, `database/vector_models.py`.
-- Ops modules: `workers/celery_app.py` + `tasks.py` (sync fallback), `mcp_server/server.py`, `cache/redis_cache.py`, `integrations/s3.py`.
-- API additions: `/rules` (config hot-read), `/exports/*`, evidence upload/search, job enqueue endpoints.
-- Security/ops hardening: metrics allowlist in prod, startup security validation, tenant `X-Org-Id` hook, RBAC on sensitive routes.
-- Docs: `docs/architecture.md`, `docs/detection_rules.md`, `docs/investigation_workflow.md`, `docs/operations.md`.
-
-Some roadmap items are delivered as production-ready hooks/runbooks (RLS/DR/SOC2) rather than environment-specific managed infrastructure.
-
-
-

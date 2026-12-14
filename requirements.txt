@@ -1,42 +1,70 @@
-# Vercel/serverless runtime dependencies (core stack).
-# Aligned with README §6 "Technology Stack" for the deployed FastAPI app.
-# Full local/worker/MCP/doc-ingestion stack: see requirements-full.txt
+# Consolidated dependencies for aml-transaction-intelligence.
+# Source of truth for package metadata/extras: pyproject.toml
+# This file is a single installable snapshot of all runtime + optional + dev dependencies.
 
-# Web
-fastapi>=0.115.0
-uvicorn>=0.32.0
+# --- Web / API ---
+fastapi>=0.115.0,<1.0.0
+uvicorn>=0.32.0,<1.0.0
+python-multipart>=0.0.12,<1.0.0
 
-# Serialization / validation
-pydantic>=2.10.0
-pydantic-settings>=2.6.0
-orjson>=3.10.0
+# --- Serialization / validation / config ---
+pydantic>=2.10.0,<3.0.0
+PyYAML>=6.0.2,<7.0.0
+python-dotenv>=1.0.1,<2.0.0
+orjson>=3.10.0,<4.0.0
 
-# Database (SQLite default; SQLAlchemy ORM)
-SQLAlchemy>=2.0.36
+# --- Database / migrations ---
+SQLAlchemy>=2.0.36,<3.0.0
+alembic>=1.14.0,<2.0.0
+psycopg[binary]>=3.2.0,<4.0.0
+asyncpg>=0.30.0,<1.0.0
+pgvector>=0.3.6,<1.0.0
 
-# Config
-PyYAML>=6.0.2
+# --- Auth / HTTP utilities ---
+PyJWT>=2.10.1,<3.0.0
+bcrypt>=4.0.0,<6.0.0
+httpx>=0.27.0,<1.0.0
 
-# Observability
-structlog>=24.4.0
-prometheus-client>=0.21.1
+# --- Graph / analysis ---
+networkx>=3.2.1,<4.0.0
 
-# Graph analysis
-networkx>=3.2.1
+# --- Observability ---
+structlog>=24.4.0,<27.0.0
+prometheus-client>=0.21.1,<1.0.0
 
-# API / auth utilities
-python-multipart>=0.0.12
-httpx>=0.27.0
-PyJWT>=2.10.1
-bcrypt>=4.0.0
+# --- Document ingestion (optional feature, used by evidence upload) ---
+beautifulsoup4>=4.12.3,<5.0.0
+pdfplumber>=0.11.4,<0.12.0
+python-docx>=1.1.2,<2.0.0
+lxml>=5.2.0,<7.0.0
 
-# --- LLM gateway/routing and PII safety (optional; heavy) ---
-# Kept out of default Vercel install to avoid cold-start/size limits.
-# Install separately when LLM-assisted workflows are enabled.
-# litellm>=1.84.0,<2.0.0
-# presidio-analyzer>=2.2.360,<3.0.0
-# presidio-anonymizer>=2.2.360,<3.0.0
-# model-dispatcher[openai,anthropic,gemini]>=0.6.0,<1.0.0
-# agentic-ai-gateway[openai]>=0.6.0,<1.0.0
-# aigateway-py>=0.1.3,<1.0.0
-# mcp-contextforge-gateway>=1.1.2,<2.0.0
+# --- Reporting / exports ---
+reportlab>=4.0.0,<5.0.0
+
+# --- Cache / queue (optional runtime components) ---
+redis>=5.2.1,<8.0.0
+celery>=5.4.0,<6.0.0
+
+# --- Object storage (optional) ---
+aioboto3>=13.2.0,<16.0.0
+
+# --- LLM / PII / embeddings (optional features) ---
+litellm>=1.84.0,<2.0.0
+openai>=1.40.0,<3.0.0
+presidio-analyzer>=2.2.360,<3.0.0
+presidio-anonymizer>=2.2.360,<3.0.0
+sentence-transformers>=3.0.0,<6.0.0
+
+# --- MCP server (optional feature) ---
+fastmcp>=4.0.0,<5.0.0
+mcp>=2.3.0,<3.0.0
+
+# --- MCP ML/graph optional modules (imported by MCP server modules) ---
+neo4j>=5.20.0,<6.0.0
+numpy>=1.26.0,<3.0.0
+joblib>=1.4.0,<2.0.0
+shap>=0.46.0,<1.0.0
+
+# --- Dev / test ---
+pytest>=8.0.0,<10.0.0
+pytest-asyncio>=0.24.0,<2.0.0

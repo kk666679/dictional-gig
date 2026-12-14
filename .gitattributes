@@ -182,3 +182,19 @@ data/             export-ignore
 node_modules/     export-ignore
 .gitignore        export-ignore
 .gitattributes    export-ignore
+
+# Default
+* text=auto eol=lf
+
+# Windows scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.sqlite binary
+*.db binary
