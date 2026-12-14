@@ -8,7 +8,9 @@ from aml_engine.mcp_server.toolsets import ALL_MCP_TOOLS, describe_tool_scopes, 
 def test_policy_maps_legacy_and_structured_tool_names():
     assert resolve_primitive_name("list_alerts") == "primitive.list_alerts"
     assert resolve_primitive_name("graph_status") == "primitive.graph_status"
+    assert resolve_primitive_name("minimax_h3_status") == "primitive.minimax_h3_status"
     assert is_allowed("analyst", "list_cases")
+    assert is_allowed("analyst", "minimax_h3_build_request")
     assert not is_allowed("unknown_role", "list_cases")
 
 

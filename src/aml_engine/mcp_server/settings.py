@@ -23,7 +23,24 @@ def _env_bool(name: str, default: bool) -> bool:
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _env_float(name: str, default: float) -> float:
+    value = os.getenv(name)
+    if value is None or value.strip() == "":
+        return default
+    try:
+        return float(value)
+    except ValueError:
+        return default
+
+
 def _env_int(name: str, default: int) -> int:
+    value = os.getenv(name)
+    if value is None or value.strip() == "":
+        return default
+    try:
+        return int(value)
+    except ValueError:
+        return default
     value = os.getenv(name)
     if value is None or value.strip() == "":
         return default
@@ -50,6 +67,20 @@ class MCPServerSettings:
     mask_error_details: bool
     enable_guardrails: bool
     project_root: Path
+    # Module-level integration settings (used by mcp_server.modules.*)
+    DATABASE_URL: str = ""
+    SANCTIONS_PROVIDER: str = "none"
+    DEFAULT_MODEL: str = ""
+    OPENAI_BASE_URL: str = ""
+    OPENAI_API_KEY: str = ""
+    NEO4J_URI: str = ""
+    NEO4J_USER: str = ""
+    NEO4J_PASSWORD: str = ""
+    ML_MODEL_PATH: str = ""
+    RISK_THRESHOLD: float = 0.7
+    ML_MODEL_VERSION: str = "v1"
+    EMBEDDING_MODEL: str = ""
+    EMBEDDING_DIM: int = 384
 
     @property
     def is_stdio(self) -> bool:
@@ -77,6 +108,7 @@ class MCPServerSettings:
 def get_server_settings(*, project_root: Path | None = None) -> MCPServerSettings:
     cfg = get_config()
     root = project_root or Path(__file__).resolve().parents[3]
+    api_key_env = cfg.llm.api_key_env or "OPENAI_API_KEY"
     return MCPServerSettings(
         server_name=_env("AML_MCP_SERVER_NAME", "aml-transaction-intelligence"),
         transport=_env("AML_MCP_TRANSPORT", "stdio"),
@@ -93,4 +125,20 @@ def get_server_settings(*, project_root: Path | None = None) -> MCPServerSetting
         mask_error_details=_env_bool("AML_MCP_MASK_ERRORS", True),
         enable_guardrails=_env_bool("AML_MCP_GUARDRAILS_ENABLED", True),
         project_root=root,
+        DATABASE_URL=_env("AML_DATABASE_URL", cfg.app.database_url),
+        SANCTIONS_PROVIDER=_env("AML_SANCTIONS_PROVIDER", "none"),
+        DEFAULT_MODEL=_env("AML_LLM_MODEL", cfg.llm.model),
+        OPENAI_BASE_URL=_env("AML_OPENAI_BASE_URL", cfg.llm.api_base or os.getenv("OPENAI_BASE_URL", "")),
+        OPENAI_API_KEY=os.getenv(api_key_env, os.getenv("OPENAI_API_KEY", "")),
+        NEO4J_URI=_env("AML_GRAPH_URI", cfg.graph.uri),
+        NEO4J_USER=_env("AML_GRAPH_USERNAME", cfg.graph.username),
+        NEO4J_PASSWORD=_env("AML_GRAPH_PASSWORD", cfg.graph.password),
+        ML_MODEL_PATH=_env("AML_ML_MODEL_PATH", ""),
+        RISK_THRESHOLD=_env_float("AML_RISK_THRESHOLD", 0.7),
+        ML_MODEL_VERSION=_env("AML_ML_MODEL_VERSION", "v1"),
+        EMBEDDING_MODEL=_env("AML_EMBEDDING_MODEL", cfg.embedding.model or cfg.llm.model),
+        EMBEDDING_DIM=_env_int("AML_EMBEDDING_DIM", cfg.embedding.dim),
     )
+
+
+settings = get_server_settings()

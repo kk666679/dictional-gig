@@ -42,6 +42,10 @@ def test_mcp_server_registers_expected_tools():
         "rag_query",
         "list_skills",
         "run_agent",
+        "minimax_h3_status",
+        "minimax_h3_prompt_guide",
+        "minimax_h3_build_prompt",
+        "minimax_h3_build_request",
     }
     assert expected.issubset(names)
 

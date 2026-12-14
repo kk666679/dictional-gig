@@ -11,7 +11,6 @@ import json
 import logging
 import os
 from pathlib import Path
-from pathlib import Path
 from typing import Any
 
 try:
@@ -31,6 +30,10 @@ from aml_engine.agentic.services import (
     primitive_list_agent_actions,
     primitive_list_alerts,
     primitive_list_cases,
+    primitive_minimax_h3_status,
+    primitive_minimax_h3_prompt_guide,
+    primitive_minimax_h3_build_prompt,
+    primitive_minimax_h3_build_request,
     primitive_pgai_status,
     primitive_search_evidence,
     primitive_transaction_for_account,
@@ -252,6 +255,7 @@ def create_server(*, settings: MCPServerSettings | None = None) -> Any:
                 "aml://cases/open",
                 "aml://config/status",
                 "aml://graph/status",
+                "aml://minimax-h3/status",
                 "aml://agent-actions/recent",
             ],
         }
@@ -343,6 +347,30 @@ def create_server(*, settings: MCPServerSettings | None = None) -> Any:
                 agent_role_filter=agent_role_filter,
                 tool_name_filter=tool_name_filter,
             )
+
+    if _tool_enabled("minimax_h3_status"):
+        @mcp.tool()
+        def minimax_h3_status() -> dict[str, Any]:
+            """Inspect local MiniMax-H3 model assets/config contracts (no weights loaded)."""
+            return _call_primitive("minimax_h3_status", primitive_minimax_h3_status)
+
+    if _tool_enabled("minimax_h3_prompt_guide"):
+        @mcp.tool()
+        def minimax_h3_prompt_guide(name: str, max_chars: int = 12000) -> dict[str, Any]:
+            """Read a MiniMax-H3 prompt-writing guide from local docs."""
+            return _call_primitive("minimax_h3_prompt_guide", primitive_minimax_h3_prompt_guide, name, max_chars=max_chars)
+
+    if _tool_enabled("minimax_h3_build_prompt"):
+        @mcp.tool()
+        def minimax_h3_build_prompt(task: str = "t2va", scene: str = "", duration_seconds: int = 10, aspect: str = "16:9", language: str = "English", visual_notes: str = "", audio_notes: str = "") -> dict[str, Any]:
+            """Build a MiniMax-H3 prompt template (T2VA/I2VA/FL2VA) from local guide conventions."""
+            return _call_primitive("minimax_h3_build_prompt", primitive_minimax_h3_build_prompt, task=task, scene=scene, duration_seconds=duration_seconds, aspect=aspect, language=language, visual_notes=visual_notes, audio_notes=audio_notes)
+
+    if _tool_enabled("minimax_h3_build_request"):
+        @mcp.tool()
+        def minimax_h3_build_request(task: str, prompt: str, conditions: list[dict[str, Any]] | None = None, short_edge: int | None = None, aspect_ratio: str = "auto", duration_seconds: int = 10, seed: int = 0) -> dict[str, Any]:
+            """Build a MiniMax-H3 generation request payload (script-contract shape)."""
+            return _call_primitive("minimax_h3_build_request", primitive_minimax_h3_build_request, task=task, prompt=prompt, conditions=conditions or [], short_edge=short_edge, aspect_ratio=aspect_ratio, duration_seconds=duration_seconds, seed=seed)
 
     if _tool_enabled("rag_query"):
         @mcp.tool()
@@ -527,6 +555,12 @@ def create_server(*, settings: MCPServerSettings | None = None) -> Any:
             """Graph substrate status."""
             payload = _call_primitive("graph_status", primitive_graph_status)
             return json.dumps(_apply_output_guardrails("resource:graph/status", payload, settings=settings), default=str)
+
+        @mcp.resource("aml://minimax-h3/status")
+        def minimax_h3_status_resource() -> str:
+            """MiniMax-H3 runtime contract/capability status."""
+            payload = _call_primitive("minimax_h3_status", primitive_minimax_h3_status)
+            return json.dumps(_apply_output_guardrails("resource:minimax-h3/status", payload, settings=settings), default=str)
 
         @mcp.resource("aml://agent-actions/recent")
         def recent_agent_actions_resource() -> str:

@@ -28,6 +28,10 @@ ALL_MCP_TOOLS: tuple[str, ...] = (
     "rag_query",
     "list_skills",
     "run_agent",
+    "minimax_h3_status",
+    "minimax_h3_prompt_guide",
+    "minimax_h3_build_prompt",
+    "minimax_h3_build_request",
 )
 
 # Conservative per-agent scopes. Unknown agents get no MCP tools by default.
@@ -56,6 +60,8 @@ AGENT_MCP_TOOL_SCOPES: dict[str, tuple[str, ...]] = {
         "list_cases",
         "rag_query",
         "list_skills",
+        "minimax_h3_status",
+        "minimax_h3_prompt_guide",
     ),
     "investigation_agent": (
         "list_alerts",
