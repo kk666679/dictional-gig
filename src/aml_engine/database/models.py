@@ -89,3 +89,18 @@ class AuditLogModel(Base):
     actor: Mapped[str] = mapped_column(String(128), default="system")
     detail: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+
+
+class CaseEvidenceItemModel(Base):
+    __tablename__ = "case_evidence_items"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    case_id: Mapped[str] = mapped_column(String(64), index=True)
+    name: Mapped[str] = mapped_column(String(255))
+    kind: Mapped[str] = mapped_column(String(32), default="document")
+    source: Mapped[str] = mapped_column(String(64), default="upload")
+    storage_path: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    content_type: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    linked_entity_ids: Mapped[list] = mapped_column(JSON, default=list)
+    created_by: Mapped[str] = mapped_column(String(128), default="system")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)

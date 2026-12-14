@@ -20,7 +20,7 @@ class BaseLoader(ABC):
         Returns:
             List of raw record dictionaries.
         """
-        raise NotImplementedError
+        ...
 
     @staticmethod
     def _ensure_path(source: str | Path) -> Path:

@@ -26,6 +26,10 @@ PRIMITIVE_NAMES: FrozenSet[str] = frozenset(
         "primitive.rag_query",
         "primitive.run_agent",
         "primitive.list_skills",
+        "primitive.minimax_h3_status",
+        "primitive.minimax_h3_prompt_guide",
+        "primitive.minimax_h3_build_prompt",
+        "primitive.minimax_h3_build_request",
     }
 )
 
@@ -46,6 +50,10 @@ MCP_TO_PRIMITIVE: dict[str, str] = {
     "rag_query": "primitive.rag_query",
     "run_agent": "primitive.run_agent",
     "list_skills": "primitive.list_skills",
+    "minimax_h3_status": "primitive.minimax_h3_status",
+    "minimax_h3_prompt_guide": "primitive.minimax_h3_prompt_guide",
+    "minimax_h3_build_prompt": "primitive.minimax_h3_build_prompt",
+    "minimax_h3_build_request": "primitive.minimax_h3_build_request",
     # resources / aliases
     "alerts": "primitive.list_alerts",
     "cases": "primitive.list_cases",

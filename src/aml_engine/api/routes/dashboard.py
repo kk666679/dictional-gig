@@ -235,12 +235,22 @@ def flow_graph_export(format: str = Query("graphml", pattern="^(graphml|gexf)$")
     from pathlib import Path
     import networkx as nx
     from fastapi.responses import FileResponse
+    from aml_engine.core.config import get_config
     with session_scope() as s:
-        txns = s.scalars(select(TransactionModel)).all()
+        txns = [
+            {
+                "source": t.source_account,
+                "destination": t.destination_account,
+                "amount": float(t.amount),
+                "currency": t.currency,
+                "txn": t.transaction_id,
+            }
+            for t in s.scalars(select(TransactionModel)).all()
+        ]
     G = nx.DiGraph()
     for t in txns:
-        G.add_edge(t.source_account, t.destination_account, amount=float(t.amount), currency=t.currency, txn=t.transaction_id)
-    out = Path("data/reports") / f"flow_graph.{format}"
+        G.add_edge(t["source"], t["destination"], amount=t["amount"], currency=t["currency"], txn=t["txn"])
+    out = Path(get_config().reporting.output_dir) / f"flow_graph.{format}"
     out.parent.mkdir(parents=True, exist_ok=True)
     if format == "gexf":
         nx.write_gexf(G, out)

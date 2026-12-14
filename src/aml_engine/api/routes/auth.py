@@ -100,29 +100,7 @@ def logout(response: Response):
     return {"status": "ok"}
 
 
-@router.get("/me")
-def me(user: dict = Depends(require_user)):
-    with session_scope() as s:
-        row = s.get(UserModel, user["sub"])
-        if not row:
-            raise HTTPException(status_code=404, detail="user not found")
-        return _user_payload(row)
 
-
-@router.patch("/me")
-def update_me(body: ProfileUpdate, user: dict = Depends(require_user)):
-    if body.theme_preference not in {"system", "dark", "light"}:
-        raise HTTPException(status_code=400, detail="invalid theme preference")
-    with session_scope() as s:
-        row = s.get(UserModel, user["sub"])
-        if not row:
-            raise HTTPException(status_code=404, detail="user not found")
-        row.display_name = (body.display_name or row.username).strip()
-        row.email = (body.email or "").strip()
-        row.theme_preference = body.theme_preference
-        s.add(row)
-        s.flush()
-        return _user_payload(row)
 
 
 @router.post("/change-password")

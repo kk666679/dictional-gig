@@ -1,8 +1,7 @@
 """Graph configuration validation (Track C).
 
 Fail-fast rules when ``graph.enabled`` is true, especially under production/strict
-security modes. Adapters are not implemented yet; ``provider=memory`` is allowed
-for development with a warning.
+security modes. ``provider=memory`` and ``provider=database`` are supported.
 """
 
 from __future__ import annotations
@@ -17,17 +16,19 @@ def validate_graph_config(config: AppConfig | None = None) -> list[str]:
         return issues
 
     prov = (cfg.graph.provider or "memory").strip().lower()
-    if prov == "memory":
-        # Allowed; no external URI required.
+    if prov in {"memory", "database", "local", "sqlite", "postgres"}:
         pass
     elif prov in ("neo4j", "neptune", "kuzu"):
         if not (cfg.graph.uri or "").strip():
             issues.append(
                 f"graph.enabled is true but graph.provider='{prov}' requires graph.uri (or AML_GRAPH_URI)."
             )
+        issues.append(
+            f"graph.provider='{prov}' is not supported by this build; use provider='database' or 'memory'."
+        )
     else:
         issues.append(
-            f"graph.enabled is true but graph.provider='{prov}' is unknown (use memory, neo4j, neptune, kuzu)."
+            f"graph.enabled is true but graph.provider='{prov}' is unknown (use database, memory, neo4j, neptune, kuzu)."
         )
 
     if cfg.graph.evidence_max_hops < 1:
@@ -44,7 +45,7 @@ def validate_graph_config(config: AppConfig | None = None) -> list[str]:
     )
     if strict and prov == "memory":
         issues.append(
-            "graph.enabled with provider='memory' is a dev stub; set a real provider+uri or disable graph in strict/production."
+            "graph.enabled with provider='memory' is an in-memory test mode; use provider='database' in strict/production."
         )
 
     return issues

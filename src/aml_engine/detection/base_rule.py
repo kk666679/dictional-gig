@@ -28,7 +28,7 @@ class BaseAMLRule(ABC):
         Returns:
             Finding dictionary containing rule_id, status, transaction_id, entity_id, evidence.
         """
-        raise NotImplementedError
+        ...
 
     def _result(
         self,

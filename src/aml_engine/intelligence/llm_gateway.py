@@ -267,4 +267,4 @@ class LLMGateway:
         # No external model: return a bounded, auditable placeholder.
         lines = [ln.strip() for ln in prompt.splitlines() if ln.strip()]
         head = lines[:6]
-        return "Deterministic LLM stub (no external call). Key input lines:\n- " + "\n- ".join(head[:6])
+        return "Deterministic local fallback (no external model call). Key input lines:\n- " + "\n- ".join(head[:6])

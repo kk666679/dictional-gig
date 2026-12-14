@@ -116,7 +116,7 @@ class ReportingSection:
 
 @dataclass
 class SecuritySection:
-    jwt_secret: str = "change-me"
+    jwt_secret: str = "dev-secret-change-in-production-min-32-chars"
     jwt_algorithm: str = "HS256"
     metrics_allowlist: list[str] = field(
         default_factory=lambda: [
@@ -228,7 +228,7 @@ class GraphSection:
     """Blueprint Layer 0: knowledge graph substrate (adapters added incrementally)."""
 
     enabled: bool = False
-    provider: str = "memory"  # memory | neo4j | neptune | kuzu (future)
+    provider: str = "database"  # database | memory | neo4j | neptune | kuzu
     uri: str = ""
     database: str = ""
     username: str = ""
@@ -246,6 +246,21 @@ class AgenticSection:
     orchestration_enabled: bool = False
     require_action_log: bool = True
     max_tool_steps_per_task: int = 30
+
+
+@dataclass
+class MiniMaxH3Section:
+    """Local MiniMax-H3 model assets and optional hosted API integration."""
+
+    enabled: bool = True
+    repo_path: str = "MiniMax-H3"
+    api_base_url: str = ""
+    api_key_env: str = "MINIMAX_API_KEY"
+    sglang_base_url: str = ""
+    default_short_edge: int = 768
+    default_fps: int = 24
+    default_audio_sample_rate: int = 32000
+    trust_remote_code: bool = True
 
 
 @dataclass
@@ -267,6 +282,7 @@ class AppConfig:
     workers: WorkerSection = field(default_factory=WorkerSection)
     graph: GraphSection = field(default_factory=GraphSection)
     agentic: AgenticSection = field(default_factory=AgenticSection)
+    minimax_h3: MiniMaxH3Section = field(default_factory=MiniMaxH3Section)
     base_dir: Path = field(default_factory=lambda: Path.cwd())
 
     @property
@@ -343,6 +359,7 @@ def get_config() -> AppConfig:
         workers=_build(WorkerSection, workers_raw),
         graph=_build(GraphSection, raw.get("graph")),
         agentic=_build(AgenticSection, raw.get("agentic")),
+        minimax_h3=_build(MiniMaxH3Section, raw.get("minimax_h3")),
         base_dir=Path.cwd(),
     )
 
@@ -433,6 +450,17 @@ def get_config() -> AppConfig:
     cfg.agentic.require_action_log = _env_bool("AML_AGENTIC_REQUIRE_ACTION_LOG", cfg.agentic.require_action_log)
     cfg.agentic.max_tool_steps_per_task = _env_int("AML_AGENTIC_MAX_TOOL_STEPS", cfg.agentic.max_tool_steps_per_task)
 
+    # MiniMax-H3 (local model assets + optional hosted API)
+    cfg.minimax_h3.enabled = _env_bool("AML_MINIMAX_H3_ENABLED", cfg.minimax_h3.enabled)
+    cfg.minimax_h3.repo_path = os.getenv("AML_MINIMAX_H3_REPO_PATH", cfg.minimax_h3.repo_path)
+    cfg.minimax_h3.api_base_url = os.getenv("AML_MINIMAX_H3_API_BASE_URL", os.getenv("MINIMAX_API_BASE_URL", cfg.minimax_h3.api_base_url))
+    cfg.minimax_h3.api_key_env = os.getenv("AML_MINIMAX_H3_API_KEY_ENV", cfg.minimax_h3.api_key_env)
+    cfg.minimax_h3.sglang_base_url = os.getenv("AML_MINIMAX_H3_SGLANG_BASE_URL", os.getenv("SGLANG_DEPLOYMENT_URL", cfg.minimax_h3.sglang_base_url))
+    cfg.minimax_h3.default_short_edge = _env_int("AML_MINIMAX_H3_SHORT_EDGE", cfg.minimax_h3.default_short_edge)
+    cfg.minimax_h3.default_fps = _env_int("AML_MINIMAX_H3_FPS", cfg.minimax_h3.default_fps)
+    cfg.minimax_h3.default_audio_sample_rate = _env_int("AML_MINIMAX_H3_AUDIO_SR", cfg.minimax_h3.default_audio_sample_rate)
+    cfg.minimax_h3.trust_remote_code = _env_bool("AML_MINIMAX_H3_TRUST_REMOTE_CODE", cfg.minimax_h3.trust_remote_code)
+
     # Observability
     default_log = "INFO" if cfg.is_production else "DEBUG"
     cfg.observability.log_level = os.getenv("AML_LOG_LEVEL", cfg.observability.log_level or default_log).upper()
@@ -485,6 +513,17 @@ def config_status() -> dict[str, Any]:
             "orchestration_enabled": cfg.agentic.orchestration_enabled,
             "require_action_log": cfg.agentic.require_action_log,
             "max_tool_steps_per_task": cfg.agentic.max_tool_steps_per_task,
+        },
+        "minimax_h3": {
+            "enabled": cfg.minimax_h3.enabled,
+            "repo_path": cfg.minimax_h3.repo_path,
+            "api_base_configured": bool(cfg.minimax_h3.api_base_url),
+            "sglang_base_configured": bool(cfg.minimax_h3.sglang_base_url),
+            "api_key_env": cfg.minimax_h3.api_key_env,
+            "default_short_edge": cfg.minimax_h3.default_short_edge,
+            "default_fps": cfg.minimax_h3.default_fps,
+            "default_audio_sample_rate": cfg.minimax_h3.default_audio_sample_rate,
+            "trust_remote_code": cfg.minimax_h3.trust_remote_code,
         },
         "security": {"metrics_public": cfg.security.metrics_public, "strict_security": cfg.security.strict_security},
         "observability": {"log_level": cfg.observability.log_level},

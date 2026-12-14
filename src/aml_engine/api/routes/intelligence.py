@@ -114,6 +114,7 @@ def config_status(user: dict = Depends(require_role("admin", "compliance_officer
         snap = {}
     graph_snap = snap.get("graph", {})
     agentic_snap = snap.get("agentic", {})
+    minimax_snap = snap.get("minimax_h3", {})
     return {
         "pii": {"enabled": cfg.pii.enabled, "use_presidio": cfg.pii.use_presidio},
         "llm": {
@@ -142,6 +143,15 @@ def config_status(user: dict = Depends(require_role("admin", "compliance_officer
             "orchestration_enabled": cfg.agentic.orchestration_enabled,
             "require_action_log": cfg.agentic.require_action_log,
             "max_tool_steps_per_task": cfg.agentic.max_tool_steps_per_task,
+        },
+        "minimax_h3": minimax_snap
+        if minimax_snap
+        else {
+            "enabled": cfg.minimax_h3.enabled,
+            "repo_path": cfg.minimax_h3.repo_path,
+            "api_base_configured": bool(cfg.minimax_h3.api_base_url),
+            "sglang_base_configured": bool(cfg.minimax_h3.sglang_base_url),
+            "api_key_env": cfg.minimax_h3.api_key_env,
         },
     }
 

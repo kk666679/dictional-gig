@@ -23,7 +23,7 @@ from aml_engine.database.models import (
 )
 from aml_engine.database.models_agent import AgentActionLogModel
 from aml_engine.graph.factory import get_graph_repository
-from aml_engine.graph.repository import extract_evidence_subgraph_stub
+from aml_engine.graph.repository import extract_evidence_subgraph
 from aml_engine.graph.validation import validate_graph_config
 from aml_engine.observability.agent_actions import log_agent_action
 from aml_engine.retrieval.service import pgai_status as _pgai_status
@@ -590,21 +590,33 @@ def primitive_graph_evidence_subgraph(
     try:
         cfg = get_config()
         repo = get_graph_repository()
-        max_hops = _clamp_limit(hops if hops is not None else cfg.graph.evidence_max_hops, default=1, max_limit=cfg.graph.evidence_max_hops)
+        max_hops = _clamp_limit(
+            hops if hops is not None else cfg.graph.evidence_max_hops,
+            default=1,
+            max_limit=max(1, cfg.graph.evidence_max_hops),
+        )
         if repo is None:
-            subgraph = extract_evidence_subgraph_stub(case_id=case_id, entity_id=entity_id)
+            subgraph = extract_evidence_subgraph(case_id=case_id, entity_id=entity_id, hops=max_hops, limit_nodes=cfg.graph.evidence_max_nodes, limit_edges=cfg.graph.evidence_max_edges)
             payload = subgraph.to_dict()
-            payload["mode"] = "stub"
+            payload["mode"] = "database_fallback"
+            ev = [EvidenceRef(kind="external", ref_id=str(case_id or entity_id), note="db_backed_evidence_subgraph")]
             _log(tool_name=tool, agent_role=agent_role, org_id=org_id, actor=actor, correlation_id=correlation_id,
                  status="ok", input_summary={"case_id": case_id, "entity_id": entity_id, "hops": max_hops},
-                 output_summary={"mode": "stub"}, evidence_refs=[])
-            return _ok(tool, payload, warnings=["graph_repository_unavailable"])
+                 output_summary={"mode": "database_fallback", "node_count": len(subgraph.nodes), "edge_count": len(subgraph.edges)}, evidence_refs=_evidence_dicts(ev))
+            return _ok(tool, payload, evidence=ev, warnings=["graph_repository_unavailable_using_db_fallback"])
+
         center = entity_id or case_id or "unknown"
         neighborhood = repo.get_neighborhood(center, hops=max_hops, limit_nodes=cfg.graph.evidence_max_nodes, limit_edges=cfg.graph.evidence_max_edges)
+        paths: list[list[str]] = []
+        if entity_id and case_id:
+            try:
+                paths = repo.find_paths(entity_id, case_id, max_hops=max_hops, limit=20)
+            except Exception:
+                paths = []
         payload = {
             "case_id": case_id,
             "entity_id": entity_id,
-            "mode": "neighborhood",
+            "mode": "repository_neighborhood",
             "center_id": neighborhood.center_id,
             "hops": neighborhood.hops,
             "nodes": [{"id": n.id, "type": n.type, "properties": n.properties} for n in neighborhood.nodes],
@@ -620,14 +632,19 @@ def primitive_graph_evidence_subgraph(
                 }
                 for e in neighborhood.edges
             ],
-            "paths": [],
+            "paths": paths,
+            "citations": [{"kind": "graph_node", "ref_id": n.id} for n in neighborhood.nodes[:25]],
             "metadata": neighborhood.metadata,
             "disclaimer": "Review evidence only; not a legal determination of guilt.",
         }
+        if not neighborhood.nodes and not neighborhood.edges:
+            fallback = extract_evidence_subgraph(case_id=case_id, entity_id=entity_id, hops=max_hops, limit_nodes=cfg.graph.evidence_max_nodes, limit_edges=cfg.graph.evidence_max_edges)
+            payload["fallback"] = fallback.to_dict()
+            payload["mode"] = "repository_empty_db_fallback"
         ev = [EvidenceRef(kind="graph_node", ref_id=center, note="neighborhood_center")]
         _log(tool_name=tool, agent_role=agent_role, org_id=org_id, actor=actor, correlation_id=correlation_id,
              status="ok", input_summary={"case_id": case_id, "entity_id": entity_id, "hops": max_hops},
-             output_summary={"node_count": len(neighborhood.nodes), "edge_count": len(neighborhood.edges)},
+             output_summary={"node_count": len(neighborhood.nodes), "edge_count": len(neighborhood.edges), "mode": payload.get("mode")},
              evidence_refs=_evidence_dicts(ev))
         return _ok(tool, payload, evidence=ev)
     except Exception as e:
@@ -720,4 +737,114 @@ def primitive_list_agent_actions(
     except Exception as e:
         _log(tool_name=tool, agent_role=agent_role, org_id=org_id, actor=actor, correlation_id=correlation_id,
              status="error", input_summary={"limit": lim}, output_summary={"error": type(e).__name__}, evidence_refs=[])
+        return _err(tool, str(e))
+
+def primitive_minimax_h3_status(
+    *,
+    agent_role: str = "mcp_client",
+    org_id: str = "default",
+    actor: str = "system",
+    correlation_id: str | None = None,
+) -> PrimitiveResult:
+    tool = "primitive.minimax_h3_status"
+    try:
+        from aml_engine.services.minimax_h3 import local_capabilities
+
+        payload = local_capabilities()
+        _log(tool_name=tool, agent_role=agent_role, org_id=org_id, actor=actor, correlation_id=correlation_id,
+             status="ok", input_summary={}, output_summary={"exists": payload.get("exists"), "components": len((payload.get("model_index") or {}).get("components") or {})}, evidence_refs=[])
+        return _ok(tool, payload)
+    except Exception as e:
+        _log(tool_name=tool, agent_role=agent_role, org_id=org_id, actor=actor, correlation_id=correlation_id,
+             status="error", input_summary={}, output_summary={"error": type(e).__name__}, evidence_refs=[])
+        return _err(tool, str(e))
+
+
+def primitive_minimax_h3_prompt_guide(
+    name: str,
+    *,
+    max_chars: int = 12000,
+    agent_role: str = "mcp_client",
+    org_id: str = "default",
+    actor: str = "system",
+    correlation_id: str | None = None,
+) -> PrimitiveResult:
+    tool = "primitive.minimax_h3_prompt_guide"
+    try:
+        from aml_engine.services.minimax_h3 import prompt_guide
+
+        payload = prompt_guide(name, max_chars=_clamp_limit(max_chars, default=12000, max_limit=50000))
+        _log(tool_name=tool, agent_role=agent_role, org_id=org_id, actor=actor, correlation_id=correlation_id,
+             status="ok", input_summary={"name": name, "max_chars": max_chars}, output_summary={"name": payload.get("name"), "truncated": payload.get("truncated")}, evidence_refs=[])
+        return _ok(tool, payload)
+    except FileNotFoundError:
+        _log(tool_name=tool, agent_role=agent_role, org_id=org_id, actor=actor, correlation_id=correlation_id,
+             status="ok", input_summary={"name": name}, output_summary={"found": False}, evidence_refs=[])
+        return _ok(tool, {"found": False, "name": name}, warnings=["not_found"])
+    except Exception as e:
+        _log(tool_name=tool, agent_role=agent_role, org_id=org_id, actor=actor, correlation_id=correlation_id,
+             status="error", input_summary={"name": name}, output_summary={"error": type(e).__name__}, evidence_refs=[])
+        return _err(tool, str(e))
+
+
+def primitive_minimax_h3_build_prompt(
+    *,
+    task: str = "t2va",
+    scene: str,
+    duration_seconds: int = 10,
+    aspect: str = "16:9",
+    language: str = "English",
+    visual_notes: str = "",
+    audio_notes: str = "",
+    agent_role: str = "mcp_client",
+    org_id: str = "default",
+    actor: str = "system",
+    correlation_id: str | None = None,
+) -> PrimitiveResult:
+    tool = "primitive.minimax_h3_build_prompt"
+    try:
+        from aml_engine.services.minimax_h3 import build_fl2va_prompt, build_i2va_prompt, build_t2va_prompt
+
+        if task == "i2va":
+            prompt = build_i2va_prompt(scene=scene, duration_seconds=duration_seconds, language=language)
+        elif task == "fl2va":
+            prompt = build_fl2va_prompt(scene=scene, duration_seconds=duration_seconds, language=language)
+        else:
+            prompt = build_t2va_prompt(scene=scene, duration_seconds=duration_seconds, aspect=aspect, language=language, visual_notes=visual_notes, audio_notes=audio_notes)
+            task = "t2va"
+        payload = {"task": task, "prompt": prompt}
+        _log(tool_name=tool, agent_role=agent_role, org_id=org_id, actor=actor, correlation_id=correlation_id,
+             status="ok", input_summary={"task": task, "duration_seconds": duration_seconds, "scene_chars": len(scene or "")}, output_summary={"prompt_chars": len(prompt)}, evidence_refs=[])
+        return _ok(tool, payload)
+    except Exception as e:
+        _log(tool_name=tool, agent_role=agent_role, org_id=org_id, actor=actor, correlation_id=correlation_id,
+             status="error", input_summary={"task": task}, output_summary={"error": type(e).__name__}, evidence_refs=[])
+        return _err(tool, str(e))
+
+
+def primitive_minimax_h3_build_request(
+    *,
+    task: str,
+    prompt: str,
+    conditions: list[dict[str, Any]] | None = None,
+    short_edge: int | None = None,
+    aspect_ratio: str = "auto",
+    duration_seconds: int = 10,
+    seed: int = 0,
+    agent_role: str = "mcp_client",
+    org_id: str = "default",
+    actor: str = "system",
+    correlation_id: str | None = None,
+) -> PrimitiveResult:
+    tool = "primitive.minimax_h3_build_request"
+    try:
+        from aml_engine.services.minimax_h3 import build_minimax_h3_request
+
+        payload = {"request": build_minimax_h3_request(task=task, prompt=prompt, conditions=conditions or [], short_edge=short_edge, aspect_ratio=aspect_ratio, duration_seconds=duration_seconds, seed=seed)}
+        _log(tool_name=tool, agent_role=agent_role, org_id=org_id, actor=actor, correlation_id=correlation_id,
+             status="ok", input_summary={"task": task, "condition_count": len(conditions or []), "duration_seconds": duration_seconds}, output_summary={"has_request": True}, evidence_refs=[])
+        return _ok(tool, payload)
+    except Exception as e:
+        _log(tool_name=tool, agent_role=agent_role, org_id=org_id, actor=actor, correlation_id=correlation_id,
+             status="error", input_summary={"task": task}, output_summary={"error": type(e).__name__}, evidence_refs=[])
         return _err(tool, str(e))

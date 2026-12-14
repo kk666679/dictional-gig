@@ -40,6 +40,7 @@ def mcp_status(user: dict = Depends(require_role("admin", "compliance_officer", 
             "aml://config/status",
             "aml://graph/status",
             "aml://agent-actions/recent",
+            "aml://minimax-h3/status",
         ],
         "prompts": ["triage_review", "investigation_summary", "draft_sar_narrative"],
         "role_policy_probe": {

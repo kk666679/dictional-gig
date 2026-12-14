@@ -1,16 +1,14 @@
 """Factory for graph repository instances (Track C).
 
-Returns :class:`~aml_engine.graph.repository.InMemoryGraphRepository` when
-``graph.provider == "memory"`` and graph features are effectively usable in
-dev/test. Returns ``None`` when disabled or when a non-memory provider is
-configured without an adapter implementation (callers should fall back to
-existing NetworkX/SQL analysis paths).
+Returns a real database-backed repository for local/default deployments and an
+in-memory repository for explicit in-memory mode. External graph providers
+remain unsupported until a concrete adapter is implemented.
 """
 
 from __future__ import annotations
 
 from aml_engine.core.config import get_config
-from aml_engine.graph.repository import GraphRepository, InMemoryGraphRepository
+from aml_engine.graph.repository import DatabaseGraphRepository, GraphRepository, InMemoryGraphRepository
 
 
 def get_graph_repository() -> GraphRepository | None:
@@ -20,5 +18,7 @@ def get_graph_repository() -> GraphRepository | None:
     prov = (cfg.graph.provider or "memory").strip().lower()
     if prov == "memory":
         return InMemoryGraphRepository()
-    # Adapters not implemented yet.
+    if prov in {"database", "local", "sqlite", "postgres"}:
+        return DatabaseGraphRepository()
+    # External graph adapters (neo4j/neptune/kuzu) are not implemented in this build.
     return None

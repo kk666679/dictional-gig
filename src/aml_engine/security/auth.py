@@ -58,7 +58,6 @@ def _extract_token(request: Request | None, creds: HTTPAuthorizationCredentials 
         cookie = request.cookies.get("aml_access_token")
         if cookie:
             return cookie
-        # NiceGUI/FastAPI websocket/header fallbacks not needed for standard API calls.
     return None
 
 
