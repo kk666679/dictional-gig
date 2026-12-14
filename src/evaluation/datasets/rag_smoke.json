@@ -1,0 +1,11 @@
+[
+  {
+    "id": "rag-001",
+    "kind": "rag",
+    "case_id": "CASE-EVAL-001",
+    "source_name": "investigator_note.txt",
+    "ingest_text": "Subject A transferred RM 9500 from e-wallet to Merchant M-889, which is suspected of illegal gambling. Funds were then moved to e-commerce account C-ECOM-002 within 20 minutes.",
+    "question": "What evidence exists for the suspicious transfer?",
+    "k": 3
+  }
+]
