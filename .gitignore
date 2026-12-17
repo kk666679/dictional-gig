@@ -1,0 +1,16 @@
+.vercel
+.env*
+node_modules/*
+venv/*
+*/*/*/node_modules
+*/*/*/dist
+*/__pycache__
+*/*/__pycache__
+*/*/*/__pycache__
+*/*/*/*/__pycache__
+*/*/*/*/*/__pycache__
+*/*/*/_backup_20261214_044157
+*/*.egg-info
+
+
+

@@ -1,0 +1,92 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: aml
+      POSTGRES_USER: aml
+      POSTGRES_PASSWORD: aml
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aml -d aml"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      AML_ENV: production
+      AML_DATABASE_URL: postgresql+psycopg://aml:aml@db:5432/aml
+      AML_ASYNC_DATABASE_URL: postgresql+asyncpg://aml:aml@db:5432/aml
+      AML_REDIS_URL: redis://redis:6379/0
+      AML_JWT_SECRET: ${AML_JWT_SECRET:-change-me-in-production}
+      AML_CONFIG_DIR: configs
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - aml_data:/app/data
+      - evaluation_reports:/app/evaluation/reports
+    command: >
+      sh -c "python -m scripts.db_setup --migrate --initialize-demo &&
+             uvicorn aml_engine.api.main:app --host 0.0.0.0 --port 8000"
+
+  worker:
+    build: .
+    environment:
+      AML_ENV: production
+      AML_DATABASE_URL: postgresql+psycopg://aml:aml@db:5432/aml
+      AML_ASYNC_DATABASE_URL: postgresql+asyncpg://aml:aml@db:5432/aml
+      AML_REDIS_URL: redis://redis:6379/0
+      AML_JWT_SECRET: ${AML_JWT_SECRET:-change-me-in-production}
+      AML_CONFIG_DIR: configs
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: celery -A aml_engine.workers.celery_app.celery_app worker -l info
+
+  mcp:
+    build: .
+    environment:
+      AML_ENV: production
+      AML_DATABASE_URL: postgresql+psycopg://aml:aml@db:5432/aml
+      AML_ASYNC_DATABASE_URL: postgresql+asyncpg://aml:aml@db:5432/aml
+      AML_CONFIG_DIR: configs
+      AML_MCP_TRANSPORT: ${AML_MCP_TRANSPORT:-stdio}
+      AML_MCP_HOST: 0.0.0.0
+      AML_MCP_PORT: 8765
+      AML_MCP_ROLE: ${AML_MCP_ROLE:-mcp_client}
+      AML_MCP_ACTOR: ${AML_MCP_ACTOR:-mcp}
+      AML_AGENTIC_PRIMITIVES_ENABLED: ${AML_AGENTIC_PRIMITIVES_ENABLED:-1}
+    ports:
+      - "8765:8765"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: python -m aml_engine.mcp_server
+    stdin_open: true
+    tty: true
+
+volumes:
+  pgdata:
+  aml_data:
+  evaluation_reports:

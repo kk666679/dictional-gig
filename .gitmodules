@@ -1,0 +1,4 @@
+[submodule "MiniMax-H3"]
+	path = MiniMax-H3
+	url = https://huggingface.co/MiniMaxAI/MiniMax-H3
+	branch = main

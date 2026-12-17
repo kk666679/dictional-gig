@@ -1,0 +1,329 @@
+{
+  "repo": "MiniMaxAI/MiniMax-H3",
+  "pipeline_class": "diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline",
+  "pipeline_call": "(state: diffusers.modular_pipelines.modular_pipeline.PipelineState = None, output: str | list[str] = None, **kwargs)",
+  "blocks_class": "diffusers.modular_pipelines.minimax_h3.modular_blocks_minimax_h3.MiniMaxH3Blocks",
+  "blocks_call": "(pipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple['ModularPipeline', diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+  "components": {},
+  "blocks": [
+    {
+      "name": "blocks",
+      "class": "diffusers.modular_pipelines.minimax_h3.modular_blocks_minimax_h3.MiniMaxH3Blocks",
+      "call_signature": "(pipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple['ModularPipeline', diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": [
+        "before_encode",
+        "text_encoder",
+        "vae_encoder",
+        "denoise",
+        "decode"
+      ]
+    },
+    {
+      "name": "before_encode",
+      "class": "diffusers.modular_pipelines.minimax_h3.modular_blocks_minimax_h3.MiniMaxH3AutoBeforeEncodeStep",
+      "call_signature": "(pipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple['ModularPipeline', diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": [
+        "ref2va",
+        "keyframes"
+      ]
+    },
+    {
+      "name": "before_encode.ref2va",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_encoder.MiniMaxH3Ref2VASetupStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "before_encode.keyframes",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_encoder.MiniMaxH3ResizeStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "text_encoder",
+      "class": "diffusers.modular_pipelines.minimax_h3.modular_blocks_minimax_h3.MiniMaxH3AutoTextEncoderStep",
+      "call_signature": "(pipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple['ModularPipeline', diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": [
+        "ref2va",
+        "fl2va",
+        "t2va"
+      ]
+    },
+    {
+      "name": "text_encoder.ref2va",
+      "class": "diffusers.modular_pipelines.minimax_h3.encoders.MiniMaxH3Ref2VATextEncoderStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "text_encoder.fl2va",
+      "class": "diffusers.modular_pipelines.minimax_h3.encoders.MiniMaxH3FL2VATextEncoderStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "text_encoder.t2va",
+      "class": "diffusers.modular_pipelines.minimax_h3.encoders.MiniMaxH3TextEncoderStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "vae_encoder",
+      "class": "diffusers.modular_pipelines.minimax_h3.modular_blocks_minimax_h3.MiniMaxH3AutoVaeEncoderStep",
+      "call_signature": "(pipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple['ModularPipeline', diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": [
+        "ref2va",
+        "keyframes"
+      ]
+    },
+    {
+      "name": "vae_encoder.ref2va",
+      "class": "diffusers.modular_pipelines.minimax_h3.encoders.MiniMaxH3Ref2VAReferenceEncoderStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "vae_encoder.keyframes",
+      "class": "diffusers.modular_pipelines.minimax_h3.encoders.MiniMaxH3KeyframeVaeEncoderStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise",
+      "class": "diffusers.modular_pipelines.minimax_h3.modular_blocks_minimax_h3.MiniMaxH3AutoDenoiseStep",
+      "call_signature": "(pipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple['ModularPipeline', diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": [
+        "ref2va",
+        "fl2va",
+        "t2va"
+      ]
+    },
+    {
+      "name": "denoise.ref2va",
+      "class": "diffusers.modular_pipelines.minimax_h3.modular_blocks_minimax_h3.MiniMaxH3Ref2VACoreDenoiseStep",
+      "call_signature": "(pipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple['ModularPipeline', diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": [
+        "prepare_layout",
+        "prepare_condition_latents",
+        "prepare_latents",
+        "prepare_latents_ref2va",
+        "set_timesteps",
+        "denoise",
+        "after_denoise"
+      ]
+    },
+    {
+      "name": "denoise.ref2va.prepare_layout",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_denoise.MiniMaxH3Ref2VAPrepareLayoutStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.ref2va.prepare_condition_latents",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_denoise.MiniMaxH3PrepareConditionLatentsStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.ref2va.prepare_latents",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_denoise.MiniMaxH3PrepareLatentsStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.ref2va.prepare_latents_ref2va",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_denoise.MiniMaxH3Ref2VAPrepareLatentsStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.ref2va.set_timesteps",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_denoise.MiniMaxH3SetTimestepsStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.ref2va.denoise",
+      "class": "diffusers.modular_pipelines.minimax_h3.denoise.MiniMaxH3Ref2VADenoiseStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": [
+        "denoiser",
+        "update"
+      ]
+    },
+    {
+      "name": "denoise.ref2va.denoise.denoiser",
+      "class": "diffusers.modular_pipelines.minimax_h3.denoise.MiniMaxH3Ref2VALoopDenoiser",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, block_state: diffusers.modular_pipelines.modular_pipeline.BlockState, i: int, t: torch.Tensor) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.BlockState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.ref2va.denoise.update",
+      "class": "diffusers.modular_pipelines.minimax_h3.denoise.MiniMaxH3LoopSchedulerStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, block_state: diffusers.modular_pipelines.modular_pipeline.BlockState, i: int, t: torch.Tensor) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.BlockState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.ref2va.after_denoise",
+      "class": "diffusers.modular_pipelines.minimax_h3.decoders.MiniMaxH3AfterDenoiseStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.fl2va",
+      "class": "diffusers.modular_pipelines.minimax_h3.modular_blocks_minimax_h3.MiniMaxH3FL2VACoreDenoiseStep",
+      "call_signature": "(pipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple['ModularPipeline', diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": [
+        "prepare_layout",
+        "prepare_condition_latents",
+        "prepare_latents",
+        "prepare_latents_fl2va",
+        "set_timesteps",
+        "denoise",
+        "after_denoise"
+      ]
+    },
+    {
+      "name": "denoise.fl2va.prepare_layout",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_denoise.MiniMaxH3PrepareLayoutStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.fl2va.prepare_condition_latents",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_denoise.MiniMaxH3PrepareConditionLatentsStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.fl2va.prepare_latents",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_denoise.MiniMaxH3PrepareLatentsStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.fl2va.prepare_latents_fl2va",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_denoise.MiniMaxH3FL2VAPrepareLatentsStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.fl2va.set_timesteps",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_denoise.MiniMaxH3SetTimestepsStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.fl2va.denoise",
+      "class": "diffusers.modular_pipelines.minimax_h3.denoise.MiniMaxH3DenoiseStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": [
+        "denoiser",
+        "update"
+      ]
+    },
+    {
+      "name": "denoise.fl2va.denoise.denoiser",
+      "class": "diffusers.modular_pipelines.minimax_h3.denoise.MiniMaxH3LoopDenoiser",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, block_state: diffusers.modular_pipelines.modular_pipeline.BlockState, i: int, t: torch.Tensor) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.BlockState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.fl2va.denoise.update",
+      "class": "diffusers.modular_pipelines.minimax_h3.denoise.MiniMaxH3LoopSchedulerStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, block_state: diffusers.modular_pipelines.modular_pipeline.BlockState, i: int, t: torch.Tensor) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.BlockState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.fl2va.after_denoise",
+      "class": "diffusers.modular_pipelines.minimax_h3.decoders.MiniMaxH3AfterDenoiseStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.t2va",
+      "class": "diffusers.modular_pipelines.minimax_h3.modular_blocks_minimax_h3.MiniMaxH3CoreDenoiseStep",
+      "call_signature": "(pipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple['ModularPipeline', diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": [
+        "no_keyframe_anchors",
+        "prepare_layout",
+        "prepare_latents",
+        "set_timesteps",
+        "denoise",
+        "after_denoise"
+      ]
+    },
+    {
+      "name": "denoise.t2va.no_keyframe_anchors",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_denoise.MiniMaxH3NoKeyframeAnchorsStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.t2va.prepare_layout",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_denoise.MiniMaxH3PrepareLayoutStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.t2va.prepare_latents",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_denoise.MiniMaxH3PrepareLatentsStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.t2va.set_timesteps",
+      "class": "diffusers.modular_pipelines.minimax_h3.before_denoise.MiniMaxH3SetTimestepsStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.t2va.denoise",
+      "class": "diffusers.modular_pipelines.minimax_h3.denoise.MiniMaxH3DenoiseStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": [
+        "denoiser",
+        "update"
+      ]
+    },
+    {
+      "name": "denoise.t2va.denoise.denoiser",
+      "class": "diffusers.modular_pipelines.minimax_h3.denoise.MiniMaxH3LoopDenoiser",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, block_state: diffusers.modular_pipelines.modular_pipeline.BlockState, i: int, t: torch.Tensor) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.BlockState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.t2va.denoise.update",
+      "class": "diffusers.modular_pipelines.minimax_h3.denoise.MiniMaxH3LoopSchedulerStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, block_state: diffusers.modular_pipelines.modular_pipeline.BlockState, i: int, t: torch.Tensor) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.BlockState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "denoise.t2va.after_denoise",
+      "class": "diffusers.modular_pipelines.minimax_h3.decoders.MiniMaxH3AfterDenoiseStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "decode",
+      "class": "diffusers.modular_pipelines.minimax_h3.modular_blocks_minimax_h3.MiniMaxH3DecodeStep",
+      "call_signature": "(pipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple['ModularPipeline', diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": [
+        "video",
+        "audio"
+      ]
+    },
+    {
+      "name": "decode.video",
+      "class": "diffusers.modular_pipelines.minimax_h3.decoders.MiniMaxH3VideoDecodeStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    },
+    {
+      "name": "decode.audio",
+      "class": "diffusers.modular_pipelines.minimax_h3.decoders.MiniMaxH3AudioDecodeStep",
+      "call_signature": "(components: diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, state: diffusers.modular_pipelines.modular_pipeline.PipelineState) -> tuple[diffusers.modular_pipelines.minimax_h3.modular_pipeline.MiniMaxH3ModularPipeline, diffusers.modular_pipelines.modular_pipeline.PipelineState]",
+      "sub_blocks": []
+    }
+  ]
+}

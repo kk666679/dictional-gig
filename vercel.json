@@ -1,0 +1,15 @@
+{
+  "installCommand": "npm --prefix src/aml_engine/frontend install --include=dev --no-audit --no-fund",
+  "buildCommand": "npm --prefix src/aml_engine/frontend run build",
+  "outputDirectory": "src/aml_engine/frontend/dist",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60,
+      "includeFiles": "{src/aml_engine/**/*.py,src/configs/**,scripts/**,minimax_h3_runtime_contract.json,alembic.ini,requirements*.txt,pyproject.toml}",
+      "excludeFiles": "{.venv/**,venv/**,node_modules/**,MiniMax-H3/**,data/**,evaluation/**,tests/**,src/aml_engine/frontend/node_modules/**,src/aml_engine/frontend/src/**,src/aml_engine/mcp_server/_backup_*/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api/index.py" }
+  ]
+}
