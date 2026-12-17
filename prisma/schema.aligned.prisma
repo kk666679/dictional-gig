@@ -1,0 +1,203 @@
+generator client {
+  provider = "prisma-client-py"
+  interface = "sync"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Core AML schema (aligned with SQLAlchemy/Alembic). Prisma is used for
+/// schema management/client generation; Alembic remains the runtime migration source.
+
+model companies {
+  company_id              String   @id @db.VarChar(64)
+  company_name            String   @db.VarChar(255)
+  registration_number     String?  @db.VarChar(64)
+  business_type           String?  @db.VarChar(64)
+  merchant_id             String?  @db.VarChar(64)
+  risk_status             String   @default("UNASSESSED") @db.VarChar(32)
+  suspected_gambling_link Boolean  @default(false)
+  owner_id                String?  @db.VarChar(64)
+}
+
+model transactions {
+  transaction_id        String   @id @db.VarChar(64)
+  source_account        String   @db.VarChar(64)
+  destination_account   String   @db.VarChar(64)
+  amount                Decimal  @db.Decimal(18, 2)
+  currency              String   @default("MYR") @db.VarChar(8)
+  transaction_time      DateTime @db.Timestamp(6)
+  payment_channel       String   @db.VarChar(64)
+  transaction_reference String?  @db.VarChar(128)
+  merchant_id           String?  @db.VarChar(64)
+  transaction_purpose   String?  @db.VarChar(128)
+
+  @@index([source_account])
+  @@index([destination_account])
+  @@index([transaction_time])
+}
+
+model detection_findings {
+  id             Int       @id @default(autoincrement())
+  rule_id        String    @db.VarChar(32)
+  transaction_id String?   @db.VarChar(64)
+  entity_id      String?   @db.VarChar(64)
+  status         String    @db.VarChar(32)
+  evidence       Json      @default("{}")
+  triage_status  String    @default("NEW") @db.VarChar(32)
+  triage_by      String?   @db.VarChar(128)
+  triage_at      DateTime? @db.Timestamp(6)
+  triage_reason  String?
+
+  @@index([rule_id])
+  @@index([transaction_id])
+  @@index([entity_id])
+  @@index([status])
+  @@index([triage_status])
+}
+
+model risk_assessments {
+  id             Int      @id @default(autoincrement())
+  entity_id      String   @db.VarChar(64)
+  score          Decimal  @db.Decimal(6, 4)
+  classification String   @db.VarChar(32)
+  explanation    Json     @default("{}")
+  created_at     DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([entity_id])
+}
+
+model investigation_cases {
+  case_id    String   @id @db.VarChar(64)
+  entity_id  String   @db.VarChar(64)
+  status     String   @default("OPEN") @db.VarChar(32)
+  notes      String   @default("")
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamp(6)
+
+  @@index([entity_id])
+}
+
+model audit_logs {
+  id         Int      @id @default(autoincrement())
+  case_id    String?  @db.VarChar(64)
+  action     String   @db.VarChar(64)
+  actor      String   @default("system") @db.VarChar(128)
+  detail     Json     @default("{}")
+  created_at DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([case_id])
+}
+
+model users {
+  username         String @id @db.VarChar(128)
+  password_hash    String @db.VarChar(255)
+  roles            String @default("analyst") @db.VarChar(255)
+  email            String @default("") @db.VarChar(255)
+  display_name     String @default("") @db.VarChar(255)
+  theme_preference String @default("system") @db.VarChar(32)
+}
+
+model mule_indicators {
+  id                 Int      @id @default(autoincrement())
+  account_id         String   @db.VarChar(64)
+  fan_in             Int      @default(0)
+  fan_out            Int      @default(0)
+  avg_hold_hours     Float    @default(0)
+  txn_count_24h      Int      @default(0)
+  round_amount_ratio Float    @default(0)
+  mule_score         Float    @default(0)
+  computed_at        DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([account_id])
+}
+
+model structuring_events {
+  id           Int      @id @default(autoincrement())
+  account_id   String   @db.VarChar(64)
+  threshold    Decimal  @db.Decimal(18, 2)
+  txn_count    Int
+  aggregate    Decimal  @db.Decimal(18, 2)
+  window_start DateTime @db.Timestamp(6)
+  window_end   DateTime @db.Timestamp(6)
+  evidence     String   @default("{}")
+
+  @@index([account_id])
+}
+
+model str_filings {
+  id            Int       @id @default(autoincrement())
+  case_id       String    @db.VarChar(64)
+  filed_by      String    @db.VarChar(128)
+  filed_at      DateTime  @default(now()) @db.Timestamp(6)
+  regulator_ref String?   @db.VarChar(128)
+  narrative     String    @default("")
+  status        String    @default("DRAFT") @db.VarChar(32)
+  outcome       String?   @db.VarChar(64)
+  outcome_at    DateTime? @db.Timestamp(6)
+  outcome_notes String    @default("")
+
+  @@index([case_id])
+}
+
+model edd_actions {
+  id           Int       @id @default(autoincrement())
+  account_id   String    @db.VarChar(64)
+  action       String    @db.VarChar(32)
+  reason       String
+  requested_by String    @db.VarChar(128)
+  approved_by  String?   @db.VarChar(128)
+  status       String    @default("PENDING") @db.VarChar(32)
+  created_at   DateTime  @default(now()) @db.Timestamp(6)
+  effective_at DateTime? @db.Timestamp(6)
+
+  @@index([account_id])
+}
+
+model intelligence_entries {
+  id           Int      @id @default(autoincrement())
+  entity_id    String   @db.VarChar(64)
+  source       String   @db.VarChar(64)
+  category     String   @db.VarChar(64)
+  title        String   @db.VarChar(255)
+  detail       String   @default("")
+  severity     String   @default("MEDIUM") @db.VarChar(16)
+  external_ref String?  @db.VarChar(128)
+  received_at  DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([entity_id])
+}
+
+model agent_action_logs {
+  id             Int      @id @default(autoincrement())
+  org_id         String   @default("default") @db.VarChar(64)
+  correlation_id String?  @db.VarChar(128)
+  agent_role     String   @db.VarChar(64)
+  tool_name      String   @db.VarChar(128)
+  status         String   @default("ok") @db.VarChar(32)
+  input_summary  Json     @default("{}")
+  output_summary Json     @default("{}")
+  evidence_refs  Json     @default("{}")
+  actor          String   @default("system") @db.VarChar(128)
+  created_at     DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([org_id])
+  @@index([correlation_id])
+  @@index([agent_role])
+  @@index([tool_name])
+}
+
+/// pgvector-backed embedding store (managed via Alembic SQL migration for vector type/index).
+model evidence_embeddings {
+  id             Int                       @id @default(autoincrement())
+  case_id        String                    @db.VarChar(64)
+  source_name    String                    @db.VarChar(255)
+  chunk_index    Int                       @default(0)
+  content        String
+  embedding      Unsupported("vector(384)")?
+  embedding_json Json?
+  created_at     DateTime                  @default(now()) @db.Timestamp(6)
+
+  @@index([case_id])
+}
